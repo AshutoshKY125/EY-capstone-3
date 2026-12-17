@@ -11,3 +11,4 @@ __pycache__/
 *.log
 CLAUDE.md
 .claude/
+.drill.yml

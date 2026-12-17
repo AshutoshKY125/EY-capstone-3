@@ -1,0 +1,83 @@
+
+tests/drills/run_drills.py:12:1: I001 [*] Import block is un-sorted or un-formatted
+   |
+11 |   sys.path[:0] = [str(Path(__file__).parents[1]), str(Path(__file__).parent)]
+12 | / from conftest import BASE, Api, free_slot  # noqa: E402
+13 | | from shots import GRAFANA, PROM, SINK, Camera  # noqa: E402,F401
+14 | | from test_scenarios import compose, consultation, publish_raw  # noqa: E402
+   | |_____________________________________________________________^ I001
+15 |
+16 |   ROOT = Path(__file__).parents[2]
+   |
+   = help: Organize imports
+
+tests/drills/run_drills.py:94:141: E501 Line too long (144 > 140)
+   |
+92 | …", "department": "ent"}).json()["items"]
+93 | …
+94 | …ient_id": "P-1150", "slot_id": s["id"]}, timeout=70), slots[:12]))
+   |                                                                ^^^^ E501
+95 | …
+96 | …
+   |
+
+tests/drills/run_drills.py:98:141: E501 Line too long (141 > 140)
+    |
+ 96 | …
+ 97 | …
+ 98 | …"P-1151", "slot_id": free_slot(api, "gynaecology")}).status_code
+    |                                                                 ^ E501
+ 99 | …und((time.perf_counter() - started) * 1000)} ms"
+100 | …
+    |
+
+tests/drills/run_drills.py:124:141: E501 Line too long (154 > 140)
+    |
+122 | …
+123 | …
+124 | … {api.token('patient1')[:-6]}forged"}).status_code for _ in range(20)]
+    |                                                          ^^^^^^^^^^^^^^ E501
+125 | …
+126 | …
+    |
+
+tests/drills/run_drills.py:132:141: E501 Line too long (147 > 140)
+    |
+130 | …
+131 | …
+132 | …g, 6, lambda: "All 20 requests returned 401; no data was returned")
+    |                                                              ^^^^^^^ E501
+133 | …
+134 | …broken": true}'), nothing, 4,
+    |
+
+tests/drills/shots.py:168:12: UP031 Use format specifiers instead of percent format
+    |
+166 | …  return
+167 | …st = max(traces, key=lambda t: sum(s.get("spanCount", 0) for s in (t.get("serviceStats") or {}).values()))
+168 | …ne = '{"a":{"datasource":"tempo","queries":[{"refId":"A","datasource":{"type":"tempo","uid":"tempo"},"queryType":"traceql","query":"%s"}],"range":{"from":"now-1h","to":"now"}}}' % best["traceID"]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ UP031
+169 | …m.url(f"{GRAFANA}/explore?schemaVersion=1&panes={urllib.parse.quote(pane)}", name, 7, 1500)
+    |
+    = help: Replace with format specifiers
+
+tests/drills/shots.py:168:141: E501 Line too long (201 > 140)
+    |
+166 | …
+167 | …s()))
+168 | …"queryType":"traceql","query":"%s"}],"range":{"from":"now-1h","to":"now"}}}' % best["traceID"]
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E501
+169 | …
+    |
+
+tests/drills/shots.py:177:141: E501 Line too long (143 > 140)
+    |
+175 | …
+176 | …
+177 | …e = "tool.call" && span.tool = "appointment.book_appointment" }')
+    |                                                                ^^^ E501
+178 | …vent.consume" && span.event_type = "LabResultReady" }')
+    |
+
+Found 8 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

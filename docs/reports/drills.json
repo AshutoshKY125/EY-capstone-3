@@ -1,0 +1,29 @@
+[
+  {
+    "drill": 4,
+    "fault": "20 requests with a forged token",
+    "started_utc": "11:21:57",
+    "alert": "SuspiciousAccess",
+    "seconds_to_alert": 29,
+    "seconds_fix_to_confirmed": 0,
+    "confirmation": "All 20 requests returned 401; no data was returned"
+  },
+  {
+    "drill": 5,
+    "fault": "Malformed event on the bed-events topic",
+    "started_utc": "11:22:39",
+    "alert": "DeadLetterMessages",
+    "seconds_to_alert": 27,
+    "seconds_fix_to_confirmed": 0,
+    "confirmation": "Message is in the dead-letter queue and in failed work; other events continue"
+  },
+  {
+    "drill": 1,
+    "fault": "Lab service stopped",
+    "started_utc": "11:23:21",
+    "alert": "EventBacklog",
+    "seconds_to_alert": 86,
+    "seconds_fix_to_confirmed": 7,
+    "confirmation": "All 3 waiting orders were processed after the restart; none lost"
+  }
+]

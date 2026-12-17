@@ -14,7 +14,7 @@ from conftest import eventually, free_slot
 
 ROOT = Path(__file__).parents[1]
 local_only = pytest.mark.skipif("GATEWAY_URL" in os.environ and "127.0.0.1" not in os.environ["GATEWAY_URL"],
-                                reason="controls local containers; the Azure drills cover this")
+                                reason="stops and starts local containers")
 NOTE = {"complaints": "Synthetic complaint text", "diagnosis": "Synthetic finding", "plan": "Review in a week"}
 
 

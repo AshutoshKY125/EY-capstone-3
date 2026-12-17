@@ -56,12 +56,10 @@ Not included: the demo video, recorded by the project owner.
 | Existing `Foundry-Ashu` resource (gpt-4.1, text-embedding-3-small) is reused | Project owner's decision: only Foundry is reused, all other resources are created new |
 | Rules decide emergencies; the model only suggests | G 5.3 design rule |
 
-## Open decision: monitoring stack (needed before step 2.7)
+## Decision: monitoring stack
 
-Most likely Prometheus and Grafana; not yet confirmed. Services use only the OpenTelemetry API, so the
-choice does not change service code. Until it is made, no exporter or collector is part of the stack.
-The guide names Application Insights, Log Analytics and Azure Workbooks (G 3.3, 7.6), and lists Grafana
-only as an optional stretch (G 9 Phase 15), so the choice affects how the 22 monitoring marks are argued.
+Grafana, Prometheus, Loki, Tempo and Alertmanager, fed by an OpenTelemetry collector (decided 17 December 2026).
+The guide names Application Insights and Azure Workbooks; docs/DESIGN_NOTE.md explains the deviation.
 
 ## Definition of Done (per service)
 

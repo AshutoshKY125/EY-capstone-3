@@ -245,6 +245,7 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${DEMO_PASSWORD}
       GF_AUTH_ANONYMOUS_ENABLED: "true" # read-only, reachable from this computer only
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_VIEWERS_CAN_EDIT: "true" # lets viewers open Explore; nothing can be saved
       GF_USERS_DEFAULT_THEME: light
     volumes: ["./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro", "./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro"]
     ports: ["127.0.0.1:18093:3000"]

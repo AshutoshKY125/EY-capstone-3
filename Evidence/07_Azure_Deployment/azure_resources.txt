@@ -1,0 +1,66 @@
+# Azure resources of this project (az resource list, 2026-12-17T11:24Z)
+
+Name                              Type                                              Region
+--------------------------------  ------------------------------------------------  --------
+id-gateway-ashu-capstone3         Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-appointment-ashu-capstone3     Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-billing-ashu-capstone3         Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-bed-ward-ashu-capstone3        Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-web-ashu-capstone3             Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-emr-ashu-capstone3             Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-lab-ashu-capstone3             Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+kv-ashu-capstone3                 Microsoft.KeyVault/vaults                         eastus2
+id-patient-ashu-capstone3         Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-agents-ashu-capstone3          Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-doctor-staff-ashu-capstone3    Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-mcp-ashu-capstone3             Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+acrashucapstone3                  Microsoft.ContainerRegistry/registries            eastus2
+cae-ashu-capstone3                Microsoft.App/managedEnvironments                 eastus2
+id-identity-ashu-capstone3        Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-pharmacy-ashu-capstone3        Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+id-notification-ashu-capstone3    Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+pg-ashu-capstone3                 Microsoft.DBforPostgreSQL/flexibleServers         eastus2
+srch-ashu-capstone3               Microsoft.Search/searchServices                   eastus
+ag-ashu-capstone3                 Microsoft.Insights/actiongroups                   global
+stashucapstone3                   Microsoft.Storage/storageAccounts                 eastus2
+id-dbadmin-ashu-capstone3         Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+ashu-capstone3-broker             Microsoft.App/containerApps                       eastus2
+ashu-capstone3-mig-doctor-staff   Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-bed-ward       Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-notification   Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-patient        Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-appointment    Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-pharmacy       Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-agents         Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-identity       Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-billing        Microsoft.App/jobs                                eastus2
+ashu-capstone3-createdb           Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-lab            Microsoft.App/jobs                                eastus2
+ashu-capstone3-mig-emr            Microsoft.App/jobs                                eastus2
+ashu-capstone3-operations         Microsoft.App/containerApps                       eastus2
+ashu-capstone3-clinical-docs      Microsoft.App/containerApps                       eastus2
+ashu-capstone3-triage             Microsoft.App/containerApps                       eastus2
+ashu-capstone3-mcp                Microsoft.App/containerApps                       eastus2
+ashu-capstone3-billing-insurance  Microsoft.App/containerApps                       eastus2
+ashu-capstone3-lab-results        Microsoft.App/containerApps                       eastus2
+ashu-capstone3-pharmacy-safety    Microsoft.App/containerApps                       eastus2
+ashu-capstone3-concierge          Microsoft.App/containerApps                       eastus2
+ashu-capstone3-gateway            Microsoft.App/containerApps                       eastus2
+ashu-capstone3-bed-ward           Microsoft.App/containerApps                       eastus2
+ashu-capstone3-agents             Microsoft.App/containerApps                       eastus2
+ashu-capstone3-appointment        Microsoft.App/containerApps                       eastus2
+ashu-capstone3-emr                Microsoft.App/containerApps                       eastus2
+ashu-capstone3-doctor-staff       Microsoft.App/containerApps                       eastus2
+ashu-capstone3-pharmacy           Microsoft.App/containerApps                       eastus2
+ashu-capstone3-identity           Microsoft.App/containerApps                       eastus2
+ashu-capstone3-patient            Microsoft.App/containerApps                       eastus2
+ashu-capstone3-lab                Microsoft.App/containerApps                       eastus2
+ashu-capstone3-billing            Microsoft.App/containerApps                       eastus2
+ashu-capstone3-notification       Microsoft.App/containerApps                       eastus2
+ashu-capstone3-web                Microsoft.App/containerApps                       eastus2
+id-deploy-ashu-capstone3          Microsoft.ManagedIdentity/userAssignedIdentities  eastus2
+
+# Image tags in the registry
+agents: 1047acd8ca25 2e6541e52ebe bb9e6a167bd6 fa24e921465c 
+appointment: 1047acd8ca25 2e6541e52ebe fa24e921465c 
+web: 1047acd8ca25 2e6541e52ebe fa24e921465c 

@@ -1,0 +1,17 @@
+{
+  "keyword": {
+    "first": 4,
+    "top_4": 6,
+    "questions": 10
+  },
+  "vector": {
+    "first": 10,
+    "top_4": 10,
+    "questions": 10
+  },
+  "hybrid": {
+    "first": 6,
+    "top_4": 10,
+    "questions": 10
+  }
+}
