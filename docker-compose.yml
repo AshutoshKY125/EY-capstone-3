@@ -9,6 +9,7 @@ x-service: &service
 x-env: &env
   RUN_MIGRATIONS: "true"
   LOG_LEVEL: INFO
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   BROKER_URL: amqp://hospital:${BROKER_PASSWORD}@broker:5672/
   SERVICE_CLIENT_SECRET: ${SERVICE_CLIENT_SECRET}
   PATIENT_REF_HMAC_KEY: ${PATIENT_REF_HMAC_KEY}
@@ -20,6 +21,7 @@ x-agent: &agent
 
 x-agent-env: &agent-env
   LOG_LEVEL: INFO
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   SERVICE_CLIENT_SECRET: ${SERVICE_CLIENT_SECRET}
   PATIENT_REF_HMAC_KEY: ${PATIENT_REF_HMAC_KEY}
   AOAI_ENDPOINT: ${AOAI_ENDPOINT:-}
@@ -62,6 +64,8 @@ services:
     restart: unless-stopped
     environment:
       SERVICE_NAME: api-gateway
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-600}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     ports: ["127.0.0.1:18080:8000"]
     depends_on: [identity-service]
 
@@ -198,7 +202,56 @@ services:
     ports: ["127.0.0.1:18090:8080"]
     depends_on: [gateway]
 
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    user: "0"
+    command: ["--config=/etc/otel.yaml"]
+    environment: { PG_PASSWORD: "${PG_PASSWORD}" }
+    volumes: ["./monitoring/otel-collector.yaml:/etc/otel.yaml:ro", "/var/run/docker.sock:/var/run/docker.sock:ro"]
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.enable-remote-write-receiver", "--storage.tsdb.retention.time=30d"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./monitoring/alerts:/etc/prometheus/alerts:ro"]
+    ports: ["127.0.0.1:18092:9090"]
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    command: ["--config.file=/etc/alertmanager.yml"]
+    volumes: ["./monitoring/alertmanager.yml:/etc/alertmanager.yml:ro"]
+    ports: ["127.0.0.1:18094:9093"]
+
+  alert-sink:
+    image: python:3.11-slim
+    command: ["python", "/alert_sink.py"]
+    volumes: ["./monitoring/alert_sink.py:/alert_sink.py:ro"]
+    ports: ["127.0.0.1:18095:8080"]
+
+  loki:
+    image: grafana/loki:3.4.2
+    user: "0"
+    command: ["-config.file=/etc/loki.yaml"]
+    volumes: ["./monitoring/loki.yaml:/etc/loki.yaml:ro", "lokidata:/loki"]
+
+  tempo:
+    image: grafana/tempo:2.7.1
+    user: "0"
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes: ["./monitoring/tempo.yaml:/etc/tempo.yaml:ro", "tempodata:/var/tempo"]
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${DEMO_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true" # read-only, reachable from this computer only
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: light
+    volumes: ["./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro", "./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro"]
+    ports: ["127.0.0.1:18093:3000"]
+
 volumes:
+  lokidata:
+  tempodata:
   documents:
   pgdata:
   brokerdata:

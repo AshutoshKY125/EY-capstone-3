@@ -1,0 +1,58 @@
+# Receives traces, metrics and logs from every service and sends them to Tempo, Prometheus and Loki.
+receivers:
+  otlp:
+    protocols: { http: { endpoint: 0.0.0.0:4318 } }
+  docker_stats:
+    endpoint: unix:///var/run/docker.sock
+    api_version: "1.44"
+    collection_interval: 20s
+    timeout: 18s
+    # Other projects on the same computer are not read.
+    excluded_images: ["/.*(capstone|insurewise|kestrel|zepto).*/"]
+    metrics:
+      container.restarts: { enabled: true }
+      container.cpu.utilization: { enabled: true }
+      container.uptime: { enabled: true }
+  httpcheck:
+    collection_interval: 10s
+    targets:
+      - { endpoint: "http://gateway:8000/ready", method: GET }
+      - { endpoint: "http://identity-service:8000/health", method: GET }
+      - { endpoint: "http://patient-service:8000/health", method: GET }
+      - { endpoint: "http://doctor-staff-service:8000/health", method: GET }
+      - { endpoint: "http://appointment-service:8000/health", method: GET }
+      - { endpoint: "http://emr-service:8000/health", method: GET }
+      - { endpoint: "http://lab-service:8000/health", method: GET }
+      - { endpoint: "http://pharmacy-service:8000/health", method: GET }
+      - { endpoint: "http://billing-service:8000/health", method: GET }
+      - { endpoint: "http://bed-ward-service:8000/health", method: GET }
+      - { endpoint: "http://notification-service:8000/health", method: GET }
+      - { endpoint: "http://agents-service:8000/health", method: GET }
+  postgresql:
+    endpoint: postgres:5432
+    username: postgres
+    password: ${env:PG_PASSWORD}
+    tls: { insecure: true }
+    collection_interval: 15s
+processors:
+  batch: {}
+  filter/docker:
+    metrics:
+      metric: ['resource.attributes["container.name"] != nil and not IsMatch(resource.attributes["container.name"], "^ashu-smarthospital-.*")']
+connectors:
+  spanmetrics:
+    namespace: span
+    histogram: { explicit: { buckets: [5ms, 25ms, 50ms, 100ms, 250ms, 500ms, 800ms, 1500ms, 3s, 5s, 10s, 30s] } }
+    dimensions: [{ name: tool }, { name: agent }]
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    add_metric_suffixes: false
+    resource_to_telemetry_conversion: { enabled: true }
+  otlp/tempo: { endpoint: "tempo:4317", tls: { insecure: true } }
+  otlphttp/loki: { endpoint: "http://loki:3100/otlp" }
+service:
+  pipelines:
+    traces: { receivers: [otlp], processors: [batch], exporters: [otlp/tempo, spanmetrics] }
+    metrics: { receivers: [otlp, spanmetrics, docker_stats, httpcheck, postgresql], processors: [filter/docker, batch], exporters: [prometheus] }
+    logs: { receivers: [otlp], processors: [batch], exporters: [otlphttp/loki] }

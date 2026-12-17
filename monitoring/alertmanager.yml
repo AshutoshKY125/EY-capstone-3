@@ -1,0 +1,3 @@
+# The webhook receiver plays the part of the on-call channel. Add an email receiver here for real paging.
+route: { receiver: on-call, group_by: [alertname], group_wait: 5s, group_interval: 30s, repeat_interval: 1h }
+receivers: [{ name: on-call, webhook_configs: [{ url: "http://alert-sink:8080/", send_resolved: true }] }]

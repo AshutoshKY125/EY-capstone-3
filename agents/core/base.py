@@ -184,7 +184,7 @@ async def _call_tool(server: str, tool: str, arguments: dict) -> Any:
                "traceparent": current_traceparent()}
     error = None
     try:
-        async with streamablehttp_client(f"{MCP_URL}/{server}/mcp", {k: v for k, v in headers.items() if v},
+        async with streamablehttp_client(f"{MCP_URL}/{server}/mcp/", {k: v for k, v in headers.items() if v},
                                          timeout=15) as (read, write, _), ClientSession(read, write) as session:
             await session.initialize()
             result = await session.call_tool(tool, arguments)

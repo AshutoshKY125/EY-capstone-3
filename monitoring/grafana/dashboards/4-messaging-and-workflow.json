@@ -1,0 +1,441 @@
+{
+ "uid": "sh-4",
+ "title": "4 Messaging and Workflow",
+ "tags": [
+  "smart-hospital"
+ ],
+ "timezone": "Asia/Kolkata",
+ "refresh": "10s",
+ "schemaVersion": 40,
+ "time": {
+  "from": "now-30m",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "service",
+    "type": "query",
+    "datasource": {
+     "uid": "prom"
+    },
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".*",
+    "query": "label_values(http_server_duration_count, service_name)",
+    "refresh": 2,
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Events without dead-lettering (SLO 99.9%)",
+   "type": "stat",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "1 - (sum(increase(sh_events_dead_lettered[$__range])) or vector(0)) / sum(increase(sh_events_consumed[$__range]))",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#b08968"
+     },
+     "noValue": "0"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "title": "Results to EMR within 60 s (SLO 99%)",
+   "type": "stat",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(increase(sh_events_latency_ms_bucket{event_type=\"LabResultReady\",le=\"10000.0\"}[$__range])) / sum(increase(sh_events_latency_ms_count{event_type=\"LabResultReady\"}[$__range]))",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 8,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#b08968"
+     },
+     "noValue": "0"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "title": "Outbox backlog",
+   "type": "stat",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(sh_events_outbox_backlog)",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 8,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#b08968"
+     },
+     "noValue": "0"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "title": "Waiting messages per subscription",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "rabbitmq_detailed_queue_messages{queue!~\".*dlq\"}",
+     "legendFormat": "{{queue}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "title": "Dead-letter messages",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "rabbitmq_detailed_queue_messages{queue=~\".*dlq\"}",
+     "legendFormat": "{{queue}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 6,
+   "title": "Published and consumed",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(rate(sh_events_published[$__rate_interval]))",
+     "legendFormat": "published",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    },
+    {
+     "refId": "B",
+     "expr": "sum(rate(sh_events_consumed[$__rate_interval]))",
+     "legendFormat": "consumed",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 7,
+   "title": "Event latency p95",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.95, sum by (le, event_type) (rate(sh_events_latency_ms_bucket{}[$__rate_interval])))",
+     "legendFormat": "{{event_type}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 8,
+   "title": "Admission saga progress",
+   "type": "bargauge",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (event_type, service) (increase(sh_events_consumed{event_type=~\"Patient(Admitted|Discharged)|AdmissionCancelled|InvoiceGenerated\"}[$__range]))",
+     "legendFormat": "{{event_type}} {{service}}",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 24,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  }
+ ]
+}

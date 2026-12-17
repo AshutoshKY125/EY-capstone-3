@@ -1,0 +1,59 @@
+# The twelve alerts of guide 7.7. Windows are shorter than the guide's starting points so that a drill
+# fits in a training session; the production value is noted as "guide".
+groups:
+  - name: smart-hospital
+    rules:
+      - alert: ServiceDown
+        expr: max by (http_url) (httpcheck_status{http_status_class="2xx"}) == 0
+        for: 30s  # guide: no healthy replica
+        labels: { severity: sev1 }
+        annotations: { summary: "{{ $labels.http_url }} is not answering", runbook: "runbook.md#servicedown" }
+      - alert: HighFailureRate
+        expr: sum by (service_name) (rate(http_server_duration_count{http_status_code=~"5.."}[2m])) / sum by (service_name) (rate(http_server_duration_count[2m])) > 0.05
+        for: 30s  # guide: 5 minutes
+        labels: { severity: sev2 }
+        annotations: { summary: "{{ $labels.service_name }} fails {{ $value | humanizePercentage }} of requests", runbook: "runbook.md#highfailurerate" }
+      - alert: BookingLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_duration_bucket{service_name="appointment-service",http_method="POST",http_target="/v1/appointments"}[2m]))) > 800
+        for: 30s  # guide: 10 minutes
+        labels: { severity: sev3 }
+        annotations: { summary: "Booking p95 is {{ $value | humanize }} ms", runbook: "runbook.md#bookinglatency" }
+      - alert: DeadLetterMessages
+        expr: sum by (service_name, event_type) (increase(sh_events_dead_lettered[10m])) > 0 or sum by (queue) (rabbitmq_detailed_queue_messages_ready{queue=~".*dlq"}) > 5
+        labels: { severity: sev2 }
+        annotations: { summary: "Dead-lettered messages in {{ $labels.service_name }}{{ $labels.queue }}", runbook: "runbook.md#deadlettermessages" }
+      - alert: EventBacklog
+        expr: sum by (queue) (rabbitmq_detailed_queue_messages{queue=~"(emr|lab)-events\\..*",queue!~".*dlq"}) > 0
+        for: 1m  # guide: oldest message above 2 minutes
+        labels: { severity: sev2 }
+        annotations: { summary: "{{ $value }} messages are waiting in {{ $labels.queue }}", runbook: "runbook.md#eventbacklog" }
+      - alert: CriticalLabAlertLate
+        expr: sum(increase(sh_lab_critical_alerts{status="late"}[10m])) > 0
+        labels: { severity: sev1 }
+        annotations: { summary: "A critical lab value was not acknowledged in time", runbook: "runbook.md#criticallabalertlate" }
+      - alert: ContainerInstability
+        expr: increase(container_restarts[15m]) > 3
+        labels: { severity: sev2 }
+        annotations: { summary: "{{ $labels.container_name }} keeps restarting", runbook: "runbook.md#containerinstability" }
+      - alert: DatabasePressure
+        expr: sum(postgresql_backends) / max(postgresql_connection_max) > 0.8 or max(container_cpu_utilization{container_name=~".*postgres.*"}) > 85
+        for: 1m  # guide: 10 minutes
+        labels: { severity: sev3 }
+        annotations: { summary: "PostgreSQL is under pressure", runbook: "runbook.md#databasepressure" }
+      - alert: LLMErrors
+        expr: sum by (code) (rate(sh_llm_errors[2m])) / scalar(sum(rate(sh_llm_errors[2m])) + (sum(rate(sh_llm_latency_ms_count[2m])) or vector(0))) > 0.1
+        for: 30s  # guide: 10 minutes
+        labels: { severity: sev3 }
+        annotations: { summary: "Model calls fail with {{ $labels.code }}", runbook: "runbook.md#llmerrors" }
+      - alert: GuardrailSpike
+        expr: sum(increase(sh_agent_guardrail_blocks[5m])) > 15
+        labels: { severity: sev3 }
+        annotations: { summary: "{{ $value | humanize }} guardrail blocks in 5 minutes", runbook: "runbook.md#guardrailspike" }
+      - alert: SuspiciousAccess
+        expr: sum by (reason) (increase(sh_auth_failures[5m])) > 10
+        labels: { severity: sev2 }
+        annotations: { summary: "{{ $value | humanize }} rejected requests ({{ $labels.reason }})", runbook: "runbook.md#suspiciousaccess" }
+      - alert: TokenBudget
+        expr: sum by (agent) (increase(sh_llm_tokens[24h])) > 320000
+        labels: { severity: sev3 }
+        annotations: { summary: "{{ $labels.agent }} has used 80 percent of its daily tokens", runbook: "runbook.md#tokenbudget" }

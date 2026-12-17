@@ -68,6 +68,29 @@ def _setup_otlp() -> None:
     trace.set_tracer_provider(provider)
     reader = PeriodicExportingMetricReader(OTLPMetricExporter(), export_interval_millis=15000)
     metrics.set_meter_provider(MeterProvider(metric_readers=[reader]))
+    _export_logs()
+
+
+def _export_logs() -> None:
+    """Sends the structured log fields. Exception messages are left out because they can hold personal data."""
+    import logging
+
+    from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
+    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+    from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+
+    class SafeHandler(LoggingHandler):
+        def emit(self, record: logging.LogRecord) -> None:
+            if record.exc_info:
+                copy = logging.makeLogRecord(record.__dict__)
+                copy.exception = record.exc_info[0].__name__
+                copy.exc_info = copy.exc_text = None
+                record = copy
+            super().emit(record)
+
+    provider = LoggerProvider()
+    provider.add_log_record_processor(BatchLogRecordProcessor(OTLPLogExporter()))
+    logging.getLogger("smarthospital").addHandler(SafeHandler(logger_provider=provider))
 
 
 def current_traceparent() -> str:

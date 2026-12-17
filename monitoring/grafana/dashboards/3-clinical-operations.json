@@ -1,0 +1,530 @@
+{
+ "uid": "sh-3",
+ "title": "3 Clinical Operations",
+ "tags": [
+  "smart-hospital"
+ ],
+ "timezone": "Asia/Kolkata",
+ "refresh": "10s",
+ "schemaVersion": 40,
+ "time": {
+  "from": "now-30m",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "service",
+    "type": "query",
+    "datasource": {
+     "uid": "prom"
+    },
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".*",
+    "query": "label_values(http_server_duration_count, service_name)",
+    "refresh": 2,
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Appointments booked by channel",
+   "type": "piechart",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (channel) (increase(sh_appointments_booked{}[$__range]))",
+     "legendFormat": "{{channel}}",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "title": "Bookings by department",
+   "type": "bargauge",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (department) (increase(sh_appointments_booked{}[$__range]))",
+     "legendFormat": "{{department}}",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "title": "No-shows",
+   "type": "stat",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(increase(sh_appointments_noshow[$__range])) or vector(0)",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 8,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#b08968"
+     },
+     "noValue": "0"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "title": "OPD wait p95 by department",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.95, sum by (le, department) (rate(sh_opd_wait_ms_bucket{}[$__rate_interval])))",
+     "legendFormat": "{{department}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "title": "Lab turnaround p95",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.95, sum by (le, test_group) (rate(sh_lab_turnaround_ms_bucket{}[$__rate_interval])))",
+     "legendFormat": "{{test_group}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 6,
+   "title": "Critical alerts by status",
+   "type": "stat",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (status) (increase(sh_lab_critical_alerts{}[$__range]))",
+     "legendFormat": "{{status}}",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 8,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#b08968"
+     },
+     "noValue": "0"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 7,
+   "title": "Bed occupancy by ward",
+   "type": "bargauge",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max by (ward) (sh_beds_occupancy_ratio)",
+     "legendFormat": "{{ward}}",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 16,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 8,
+   "title": "Low stock alerts",
+   "type": "stat",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(increase(sh_pharmacy_stock_low[$__range])) or vector(0)",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 16,
+    "w": 4,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#b08968"
+     },
+     "noValue": "0"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 9,
+   "title": "Prescriptions",
+   "type": "stat",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(increase(sh_prescriptions_issued[$__range]))",
+     "legendFormat": "__auto",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 16,
+    "w": 4,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#b08968"
+     },
+     "noValue": "0"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 10,
+   "title": "Invoices by type",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (type) (sh_invoices_generated)",
+     "legendFormat": "{{type}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 24,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  }
+ ]
+}

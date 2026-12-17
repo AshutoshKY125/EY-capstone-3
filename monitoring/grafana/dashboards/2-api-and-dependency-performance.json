@@ -1,0 +1,379 @@
+{
+ "uid": "sh-2",
+ "title": "2 API and Dependency Performance",
+ "tags": [
+  "smart-hospital"
+ ],
+ "timezone": "Asia/Kolkata",
+ "refresh": "10s",
+ "schemaVersion": 40,
+ "time": {
+  "from": "now-30m",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "service",
+    "type": "query",
+    "datasource": {
+     "uid": "prom"
+    },
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".*",
+    "query": "label_values(http_server_duration_count, service_name)",
+    "refresh": 2,
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Slowest operations (p95)",
+   "type": "bargauge",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "topk(12, histogram_quantile(0.95, sum by (le, service_name, http_method, http_target) (rate(http_server_duration_bucket{service_name=~\"$service\"}[$__range]))))",
+     "legendFormat": "{{service_name}} {{http_method}} {{http_target}}",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "title": "Errors by operation",
+   "type": "bargauge",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "topk(12, sum by (service_name, http_target, http_status_code) (increase(http_server_duration_count{service_name=~\"$service\",http_status_code=~`4..|5..`}[$__range])))",
+     "legendFormat": "{{http_status_code}} {{service_name}} {{http_target}}",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "title": "Database query p95",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(span_duration_bucket{service_name=~\"$service\",span_name=~\"SELECT.*|INSERT.*|UPDATE.*\"}[$__rate_interval])))",
+     "legendFormat": "{{service_name}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "title": "Database connections",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (postgresql_database_name) (postgresql_backends)",
+     "legendFormat": "{{postgresql_database_name}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "title": "Outgoing call p95",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(http_client_duration_bucket{service_name=~\"$service\"}[$__rate_interval])))",
+     "legendFormat": "{{service_name}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 6,
+   "title": "Circuit breaker events",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (target, state) (increase(sh_circuit_events[$__rate_interval]))",
+     "legendFormat": "{{target}} {{state}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 7,
+   "title": "Service map",
+   "type": "nodeGraph",
+   "datasource": {
+    "uid": "tempo"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "queryType": "serviceMap",
+     "datasource": {
+      "uid": "tempo"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 24,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  }
+ ]
+}
