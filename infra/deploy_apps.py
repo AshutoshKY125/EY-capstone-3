@@ -63,6 +63,9 @@ def main() -> None:
     run_job(f"{SUFFIX}-createdb")
     for name in [*SERVICES, "agents"]:
         run_job(f"{SUFFIX}-mig-{name}")
+    values = {k: v["value"] for k, v in json.loads(outputs).items()}
+    run("az", "deployment", "group", "create", "-g", GROUP, "-n", f"{SUFFIX}-monitoring", "--mode", "Incremental",
+        "-f", "infra/monitoring.bicep", "-p", f"gatewayUrl={values['gatewayUrl']}", f"webUrl={values['webUrl']}", "-o", "none")
     print(json.dumps({k: v["value"] for k, v in json.loads(outputs).items()} | {"tag": tag}, indent=2))
 
 

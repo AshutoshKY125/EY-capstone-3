@@ -1,6 +1,14 @@
 # Collector for the cloud: the services send the same data as locally, and Application Insights stores it.
 receivers:
   otlp: { protocols: { http: { endpoint: "0.0.0.0:4318" } } }
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: rabbitmq
+          scrape_interval: 60s
+          metrics_path: /metrics/detailed
+          params: { family: [queue_coarse_metrics] }
+          static_configs: [{ targets: ["${env:BROKER_METRICS}"] }]
 processors:
   batch: {}
 exporters:
@@ -8,5 +16,5 @@ exporters:
 service:
   pipelines:
     traces: { receivers: [otlp], processors: [batch], exporters: [azuremonitor] }
-    metrics: { receivers: [otlp], processors: [batch], exporters: [azuremonitor] }
+    metrics: { receivers: [otlp, prometheus], processors: [batch], exporters: [azuremonitor] }
     logs: { receivers: [otlp], processors: [batch], exporters: [azuremonitor] }

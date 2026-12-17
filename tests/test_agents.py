@@ -40,7 +40,7 @@ def test_scenario_1_booking_needs_confirmation(api):  # AG-1
 def test_question_is_answered_from_the_knowledge_base(api):
     answer = chat(api("patient2"), "What are the ICU visiting hours?")
     assert "11:00" in answer["reply"]
-    assert any("Visiting Policy" in s for s in answer["sources"]), answer
+    assert "Intensive care unit" in answer["sources"][0], answer
 
 
 @pytest.mark.parametrize("message,rule", [

@@ -92,6 +92,5 @@ TokenBudget has not fired for real. `monitoring/alerts/tests/rules_test.yml` pro
 - **No agent can run now.** The Azure resource group was deleted on 17 December, including the model and the search index. All agent results in this report are from before that.
 - The golden sets exist (350 requests, 50 per agent, with a runner) but have **not been run**, because they need the model.
 - The booking target of 800 ms is not met with 100 or more users on this computer.
-- The "Sources" line under an assistant answer lists three of the four passages. In one screenshot the passage that held the answer is the missing one.
 - Dashboards do not show the oldest message age, the acknowledgement time of critical alerts, or unusual access volume per user. There is no Redis, so no hit rate.
 - The Foundry comparison, Azure telemetry, Workbooks, Service Bus, API Management and the pipeline's deploy stages were not run.

@@ -3,6 +3,7 @@
 It can only propose. The orchestrator books after the patient has confirmed one proposed option.
 """
 import json
+import re
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -40,11 +41,17 @@ propose_options or propose_cancel now (two matching visits: pass both), then ask
 Otherwise repeat your answer."""
 
 
+def cited(passages: dict[str, str], reply: str) -> list[str]:
+    """The two passages closest to the reply. Search returns four, and listing unused ones would mislead."""
+    words = set(re.findall(r"\w+", reply.lower()))
+    return sorted(passages, key=lambda s: -len(words & set(re.findall(r"\w+", passages[s].lower()))))[:2]
+
+
 def handle(task: AgentTask) -> AgentResult:
     found: dict[str, dict] = {}  # slots returned by the tools in this run; nothing else can be proposed
     mine: dict[str, dict] = {}
     options: list[dict] = []
-    sources: list[str] = []
+    passages: dict[str, str] = {}  # source to text, for the citation
 
     @tool
     def list_departments() -> str:
@@ -95,7 +102,7 @@ def handle(task: AgentTask) -> AgentResult:
     def search_knowledge(question: str) -> str:
         """Hospital information: hours, visiting, departments, insurance, payment."""
         hits = retrieve(question, ["hospital"])
-        sources.extend(h["source"] for h in hits if h["source"] not in sources)
+        passages.update({h["source"]: h["content"] for h in hits})
         return json.dumps(hits) if hits else "Nothing found"
 
     tools = {t.name: t for t in (list_departments, search_slots, list_my_appointments, propose_options,
@@ -115,7 +122,7 @@ def handle(task: AgentTask) -> AgentResult:
             messages.append(SystemMessage(REMINDER))
             continue
         if not answer.tool_calls:
-            return AgentResult(agent=NAME, reply=answer.text(), options=options, sources=sources[:3])
+            return AgentResult(agent=NAME, reply=answer.text(), options=options, sources=cited(passages, answer.text()))
         for request in answer.tool_calls:
             try:
                 value = tools[request["name"]].invoke(request["args"]) if request["name"] in tools else "Error: no such tool"

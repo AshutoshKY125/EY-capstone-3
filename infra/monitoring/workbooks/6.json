@@ -1,0 +1,218 @@
+{
+ "version": "Notebook/1.0",
+ "items": [
+  {
+   "type": 1,
+   "name": "title",
+   "content": {
+    "json": "## Smart Hospital: 6 Security and Audit"
+   }
+  },
+  {
+   "type": 9,
+   "name": "parameters",
+   "content": {
+    "version": "KqlParameterItem/1.0",
+    "style": "pills",
+    "crossComponentResources": [
+     "__WORKSPACE__"
+    ],
+    "queryType": 0,
+    "resourceType": "microsoft.operationalinsights/workspaces",
+    "parameters": [
+     {
+      "id": "273fea73-a6dd-5775-8cf9-ccd03a401809",
+      "version": "KqlParameterItem/1.0",
+      "name": "TimeRange",
+      "label": "Time range",
+      "type": 4,
+      "isRequired": true,
+      "value": {
+       "durationMs": 14400000
+      },
+      "typeSettings": {
+       "selectableValues": [
+        {
+         "durationMs": 1800000
+        },
+        {
+         "durationMs": 3600000
+        },
+        {
+         "durationMs": 14400000
+        },
+        {
+         "durationMs": 43200000
+        },
+        {
+         "durationMs": 86400000
+        },
+        {
+         "durationMs": 259200000
+        },
+        {
+         "durationMs": 604800000
+        }
+       ],
+       "allowCustom": true
+      }
+     },
+     {
+      "id": "8087020f-dfcd-5dee-be0e-161e660083f1",
+      "version": "KqlParameterItem/1.0",
+      "name": "Service",
+      "type": 2,
+      "isRequired": true,
+      "multiSelect": true,
+      "quote": "'",
+      "delimiter": ",",
+      "query": "AppRequests | distinct AppRoleName | order by AppRoleName asc",
+      "crossComponentResources": [
+       "__WORKSPACE__"
+      ],
+      "value": [
+       "value::all"
+      ],
+      "timeContextFromParameter": "TimeRange",
+      "typeSettings": {
+       "additionalResourceOptions": [
+        "value::all"
+       ],
+       "selectAllValue": "*",
+       "showDefault": false
+      },
+      "queryType": 0,
+      "resourceType": "microsoft.operationalinsights/workspaces"
+     }
+    ]
+   }
+  },
+  {
+   "type": 3,
+   "name": "Failed sign-ins and token errors",
+   "customWidth": "50",
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "AppMetrics | where Name == 'sh.auth.failures' | summarize failures = sum(Sum) by bin(TimeGenerated, {TimeRange:grain}), reason = tostring(Properties.reason)",
+    "size": 0,
+    "title": "Failed sign-ins and token errors",
+    "timeContextFromParameter": "TimeRange",
+    "queryType": 0,
+    "resourceType": "microsoft.operationalinsights/workspaces",
+    "crossComponentResources": [
+     "__WORKSPACE__"
+    ],
+    "visualization": "linechart"
+   }
+  },
+  {
+   "type": 3,
+   "name": "Forbidden (403) by role and service",
+   "customWidth": "50",
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "AppTraces | where '*' in ({Service}) or AppRoleName in ({Service}) | where Message has 'access.denied' | summarize attempts = count() by user_role = tostring(Properties.user_role), AppRoleName | order by attempts desc",
+    "size": 1,
+    "title": "Forbidden (403) by role and service",
+    "timeContextFromParameter": "TimeRange",
+    "queryType": 0,
+    "resourceType": "microsoft.operationalinsights/workspaces",
+    "crossComponentResources": [
+     "__WORKSPACE__"
+    ],
+    "visualization": "table"
+   }
+  },
+  {
+   "type": 3,
+   "name": "Access to restricted records by role",
+   "customWidth": "33",
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "AppTraces | where Message == 'audit.record' | summarize records = count() by user_role = tostring(Properties.user_role)",
+    "size": 0,
+    "title": "Access to restricted records by role",
+    "timeContextFromParameter": "TimeRange",
+    "queryType": 0,
+    "resourceType": "microsoft.operationalinsights/workspaces",
+    "crossComponentResources": [
+     "__WORKSPACE__"
+    ],
+    "visualization": "barchart"
+   }
+  },
+  {
+   "type": 3,
+   "name": "Access outside 7:00 to 21:00 IST, by role",
+   "customWidth": "33",
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "AppTraces | where Message == 'audit.record' | extend h = hourofday(TimeGenerated + 330m) | where h < 7 or h >= 21 | summarize records = count() by user_role = tostring(Properties.user_role)",
+    "size": 1,
+    "title": "Access outside 7:00 to 21:00 IST, by role",
+    "timeContextFromParameter": "TimeRange",
+    "queryType": 0,
+    "resourceType": "microsoft.operationalinsights/workspaces",
+    "crossComponentResources": [
+     "__WORKSPACE__"
+    ],
+    "visualization": "table"
+   }
+  },
+  {
+   "type": 3,
+   "name": "Unusual volume: highest minute against the average, by role",
+   "customWidth": "33",
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "AppTraces | where Message == 'audit.record' | summarize n = count() by user_role = tostring(Properties.user_role), bin(TimeGenerated, 1m) | summarize average = round(avg(n), 1), highest = max(n) by user_role | extend times_average = round(highest / average, 1) | order by times_average desc",
+    "size": 1,
+    "title": "Unusual volume: highest minute against the average, by role",
+    "timeContextFromParameter": "TimeRange",
+    "queryType": 0,
+    "resourceType": "microsoft.operationalinsights/workspaces",
+    "crossComponentResources": [
+     "__WORKSPACE__"
+    ],
+    "visualization": "table"
+   }
+  },
+  {
+   "type": 3,
+   "name": "Audit event volume by service",
+   "customWidth": "50",
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "AppTraces | where '*' in ({Service}) or AppRoleName in ({Service}) | where Message == 'audit.record' | summarize events = count() by bin(TimeGenerated, {TimeRange:grain}), AppRoleName",
+    "size": 0,
+    "title": "Audit event volume by service",
+    "timeContextFromParameter": "TimeRange",
+    "queryType": 0,
+    "resourceType": "microsoft.operationalinsights/workspaces",
+    "crossComponentResources": [
+     "__WORKSPACE__"
+    ],
+    "visualization": "linechart"
+   }
+  },
+  {
+   "type": 3,
+   "name": "Latest security events",
+   "customWidth": "50",
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "AppTraces | where Message in ('access.denied', 'auth.failed', 'auth.login_failed') or Message startswith 'guardrail' | project TimeGenerated, AppRoleName, event = Message, user_role = tostring(Properties.user_role), reason = tostring(Properties.reason), correlation_id = tostring(Properties.correlation_id) | top 30 by TimeGenerated desc",
+    "size": 1,
+    "title": "Latest security events",
+    "timeContextFromParameter": "TimeRange",
+    "queryType": 0,
+    "resourceType": "microsoft.operationalinsights/workspaces",
+    "crossComponentResources": [
+     "__WORKSPACE__"
+    ],
+    "visualization": "table"
+   }
+  }
+ ],
+ "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

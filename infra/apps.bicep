@@ -221,6 +221,7 @@ resource collector 'Microsoft.App/containerApps@2024-03-01' = {
         env: [
           { name: 'COLLECTOR_CONFIG', value: loadTextContent('azure/otel-collector.yaml') }
           { name: 'CONNECTION', secretRef: 'connection' }
+          { name: 'BROKER_METRICS', value: '${prefix}-broker:15692' }
         ]
       }]
       scale: { minReplicas: 1, maxReplicas: 1 }
@@ -237,7 +238,10 @@ resource broker 'Microsoft.App/containerApps@2024-03-01' = if (!useServiceBus) {
   properties: {
     environmentId: cae.id
     configuration: {
-      ingress: { external: false, transport: 'tcp', targetPort: 5672, exposedPort: 5672 }
+      ingress: {
+        external: false, transport: 'tcp', targetPort: 5672, exposedPort: 5672
+        additionalPortMappings: [{ external: false, targetPort: 15692, exposedPort: 15692 }] // queue metrics for the collector
+      }
       secrets: [{ name: 'password', keyVaultUrl: '${vault.properties.vaultUri}secrets/broker-password', identity: ids[indexOf(workloads, 'dbadmin')].id }]
     }
     template: {
@@ -330,6 +334,36 @@ resource migrate 'Microsoft.App/jobs@2024-03-01' = [for d in databases: {
       }]
     }
   }
+}]
+
+// ---- what the GitHub pipeline may change: only these apps and jobs -----------------------------------------------
+
+resource deployId 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = { name: 'id-deploy-${suffix}' }
+var contributor = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'b24988ac-6180-42a0-ab88-20f7382dd24c')
+var identityOperator = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'f1a07417-d97a-45cb-824c-7a7470783830')
+var deployable = concat(services, agents, ['gateway', 'web', 'mcp', 'agents'])
+
+resource appRef 'Microsoft.App/containerApps@2024-03-01' existing = [for a in deployable: { name: '${prefix}-${a}' }]
+resource appRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for (a, i) in deployable: {
+  name: guid(resourceGroup().id, suffix, 'deploy', a)
+  scope: appRef[i]
+  properties: { roleDefinitionId: contributor, principalId: deployId.properties.principalId, principalType: 'ServicePrincipal' }
+  dependsOn: [serviceApps, agentApps, gateway, web, mcp, orchestrator]
+}]
+resource jobRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for (d, i) in databases: {
+  name: guid(resourceGroup().id, suffix, 'deploy-job', d)
+  scope: migrate[i]
+  properties: { roleDefinitionId: contributor, principalId: deployId.properties.principalId, principalType: 'ServicePrincipal' }
+}]
+resource environmentRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(cae.id, 'deploy')
+  scope: cae
+  properties: { roleDefinitionId: contributor, principalId: deployId.properties.principalId, principalType: 'ServicePrincipal' }
+}
+resource identityRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for (w, i) in workloads: {
+  name: guid(resourceGroup().id, suffix, 'deploy-identity', w)
+  scope: ids[i]
+  properties: { roleDefinitionId: identityOperator, principalId: deployId.properties.principalId, principalType: 'ServicePrincipal' }
 }]
 
 output webUrl string = 'https://${web.outputs.fqdn}'

@@ -6,7 +6,9 @@ param suffix string = 'ashu-capstone3'
 @description('A deleted vault keeps its name for seven days, so a rebuild needs a new one.')
 param vaultName string = 'kv-${suffix}-r2'
 param chatCapacity int = 100
-param embedCapacity int = 100
+param embedCapacity int = 50
+@description('Standard has its own regional quota. GlobalStandard shares one quota across the subscription.')
+param embedSku string = 'Standard'
 @description('GitHub repository whose main branch may deploy.')
 param githubRepository string = 'AshutoshKY125/EY-capstone-3'
 param searchSku string = 'basic'
@@ -264,7 +266,7 @@ resource chatModel 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01'
 resource embedModel 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = {
   parent: foundry
   name: 'text-embedding-3-small'
-  sku: { name: 'GlobalStandard', capacity: embedCapacity }
+  sku: { name: embedSku, capacity: embedCapacity }
   properties: { model: { format: 'OpenAI', name: 'text-embedding-3-small', version: '1' } }
   dependsOn: [chatModel]
 }
