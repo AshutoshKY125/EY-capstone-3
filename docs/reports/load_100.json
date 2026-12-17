@@ -1,0 +1,38 @@
+{
+  "target": "http://127.0.0.1:18080",
+  "users": 100,
+  "seconds": 60,
+  "operations": {
+    "search": {
+      "requests": 1763,
+      "failed": 0,
+      "conflicts_409": 0,
+      "limited_429": 0,
+      "p50_ms": 459,
+      "under_800ms_pct": 88.1,
+      "p95_ms": 1016,
+      "max_ms": 2282
+    },
+    "book": {
+      "requests": 1763,
+      "failed": 0,
+      "conflicts_409": 5,
+      "limited_429": 0,
+      "p50_ms": 608,
+      "under_800ms_pct": 73.7,
+      "p95_ms": 1263,
+      "max_ms": 2220
+    },
+    "cancel": {
+      "requests": 1592,
+      "failed": 0,
+      "conflicts_409": 0,
+      "limited_429": 0,
+      "p50_ms": 314,
+      "under_800ms_pct": 96.6,
+      "p95_ms": 752,
+      "max_ms": 1251
+    }
+  },
+  "requests_per_second": 85.3
+}

@@ -4,6 +4,7 @@ import json
 import uuid
 from collections.abc import Callable
 
+from opentelemetry import trace
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -123,7 +124,10 @@ class EventConsumer:
         try:
             envelope = Envelope.model_validate_json(body).validated()
         except (ValidationError, ValueError):
-            self._dead_letter("unknown", "unparsed", "VALIDATION_ERROR", None)
+            # No trace can be continued, because the message that would carry it is unreadable. This starts a new one.
+            with tracer.start_as_current_span("event.consume", attributes={"event_type": "unknown", "error_code": "VALIDATION_ERROR"}) as span:
+                span.set_status(trace.Status(trace.StatusCode.ERROR))
+                self._dead_letter("unknown", "unparsed", "VALIDATION_ERROR", None)
             return "dead"
 
         token = correlation_id.set(envelope.correlation_id)

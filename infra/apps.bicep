@@ -5,8 +5,9 @@ param location string = 'eastus2'
 param suffix string = 'ashu-capstone3'
 @description('Git commit id of the images to run.')
 param imageTag string
-param foundryEndpoint string = 'https://foundry-ashu.openai.azure.com/'
-param foundryProject string = 'https://foundry-ashu.services.ai.azure.com/api/projects/Azure-proj'
+param vaultName string = 'kv-${suffix}-r2'
+param foundryEndpoint string = 'https://foundry-${suffix}.openai.azure.com/'
+param foundryProject string = 'https://foundry-${suffix}.services.ai.azure.com/api/projects/proj-${suffix}'
 param chatDeployment string = 'gpt-4.1'
 param embedDeployment string = 'text-embedding-3-small'
 @description('True once Microsoft.ServiceBus is registered and the namespace exists. False runs a private RabbitMQ container.')
@@ -20,12 +21,12 @@ var databases = concat(services, ['agents'])
 
 resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = { name: 'acr${replace(suffix, '-', '')}' }
 resource cae 'Microsoft.App/managedEnvironments@2024-03-01' existing = { name: 'cae-${suffix}' }
-resource vault 'Microsoft.KeyVault/vaults@2023-07-01' existing = { name: 'kv-${suffix}' }
+resource vault 'Microsoft.KeyVault/vaults@2023-07-01' existing = { name: vaultName }
 resource search 'Microsoft.Search/searchServices@2023-11-01' existing = { name: 'srch-${suffix}' }
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' existing = { name: 'st${replace(suffix, '-', '')}' }
 resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' existing = { name: 'pg-${suffix}' }
 
-var workloads = concat(services, ['gateway', 'web', 'mcp', 'agents', 'dbadmin'])
+var workloads = concat(services, ['gateway', 'web', 'mcp', 'agents', 'dbadmin', 'otel'], map(agents, a => 'agent-${a}'))
 resource ids 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = [for w in workloads: {
   name: 'id-${w}-${suffix}'
 }]
@@ -38,6 +39,8 @@ var agentUrls = [for a in agents: { name: 'A2A_${envName(a)}_URL', value: 'http:
 var identityEnv = [
   { name: 'JWT_PUBLIC_KEY_URL', value: 'http://${prefix}-identity/.well-known/jwks.json' }
   { name: 'LOG_LEVEL', value: 'INFO' }
+  { name: 'OTEL_EXPORTER_OTLP_ENDPOINT', value: 'http://${prefix}-otel' }
+  { name: 'OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE', value: 'delta' } // Azure Monitor adds values up
 ]
 var brokerEnv = useServiceBus
   ? [{ name: 'SERVICEBUS_NAMESPACE', value: 'sb-${suffix}.servicebus.windows.net' }]
@@ -184,8 +187,8 @@ module agentApps 'modules/app.bicep' = [for a in agents: {
     environmentId: cae.id
     registry: acr.properties.loginServer
     image: '${acr.properties.loginServer}/agents:${imageTag}'
-    identityId: ids[indexOf(workloads, 'agents')].id
-    clientId: ids[indexOf(workloads, 'agents')].properties.clientId
+    identityId: ids[indexOf(workloads, 'agent-${a}')].id
+    clientId: ids[indexOf(workloads, 'agent-${a}')].properties.clientId
     vaultUri: vault.properties.vaultUri
     secretNames: ['service-client-secret', 'patient-ref-hmac-key']
     concurrency: 10
@@ -196,6 +199,34 @@ module agentApps 'modules/app.bicep' = [for a in agents: {
     ])
   }
 }]
+
+// Receives the telemetry of every app and sends it to Application Insights.
+resource collector 'Microsoft.App/containerApps@2024-03-01' = {
+  name: '${prefix}-otel'
+  location: location
+  tags: tags
+  identity: { type: 'UserAssigned', userAssignedIdentities: { '${ids[indexOf(workloads, 'otel')].id}': {} } }
+  properties: {
+    environmentId: cae.id
+    configuration: {
+      ingress: { external: false, transport: 'http', targetPort: 4318, allowInsecure: true }
+      secrets: [{ name: 'connection', keyVaultUrl: '${vault.properties.vaultUri}secrets/appinsights-connection', identity: ids[indexOf(workloads, 'otel')].id }]
+    }
+    template: {
+      containers: [{
+        name: 'collector'
+        image: 'docker.io/otel/opentelemetry-collector-contrib:0.120.0'
+        args: ['--config=env:COLLECTOR_CONFIG']
+        resources: { cpu: json('0.5'), memory: '1Gi' }
+        env: [
+          { name: 'COLLECTOR_CONFIG', value: loadTextContent('azure/otel-collector.yaml') }
+          { name: 'CONNECTION', secretRef: 'connection' }
+        ]
+      }]
+      scale: { minReplicas: 1, maxReplicas: 1 }
+    }
+  }
+}
 
 // Stand-in for Service Bus. It has no durable disk, so messages in its queues are lost if it restarts.
 resource broker 'Microsoft.App/containerApps@2024-03-01' = if (!useServiceBus) {

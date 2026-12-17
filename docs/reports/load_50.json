@@ -4,32 +4,35 @@
   "seconds": 60,
   "operations": {
     "search": {
-      "requests": 960,
+      "requests": 1135,
       "failed": 0,
       "conflicts_409": 0,
       "limited_429": 0,
-      "p50_ms": 351,
-      "p95_ms": 920,
-      "max_ms": 1427
+      "p50_ms": 138,
+      "under_800ms_pct": 96.5,
+      "p95_ms": 694,
+      "max_ms": 1515
     },
     "book": {
-      "requests": 936,
-      "failed": 0,
-      "conflicts_409": 3,
-      "limited_429": 0,
-      "p50_ms": 532,
-      "p95_ms": 1214,
-      "max_ms": 1773
-    },
-    "cancel": {
-      "requests": 850,
+      "requests": 1135,
       "failed": 0,
       "conflicts_409": 0,
       "limited_429": 0,
-      "p50_ms": 226,
-      "p95_ms": 650,
-      "max_ms": 1151
+      "p50_ms": 209,
+      "under_800ms_pct": 93.0,
+      "p95_ms": 930,
+      "max_ms": 2071
+    },
+    "cancel": {
+      "requests": 1034,
+      "failed": 0,
+      "conflicts_409": 0,
+      "limited_429": 0,
+      "p50_ms": 102,
+      "under_800ms_pct": 98.3,
+      "p95_ms": 469,
+      "max_ms": 1486
     }
   },
-  "requests_per_second": 45.8
+  "requests_per_second": 55.1
 }

@@ -1,0 +1,12 @@
+# Collector for the cloud: the services send the same data as locally, and Application Insights stores it.
+receivers:
+  otlp: { protocols: { http: { endpoint: "0.0.0.0:4318" } } }
+processors:
+  batch: {}
+exporters:
+  azuremonitor: { connection_string: "${env:CONNECTION}" }
+service:
+  pipelines:
+    traces: { receivers: [otlp], processors: [batch], exporters: [azuremonitor] }
+    metrics: { receivers: [otlp], processors: [batch], exporters: [azuremonitor] }
+    logs: { receivers: [otlp], processors: [batch], exporters: [azuremonitor] }

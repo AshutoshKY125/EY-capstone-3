@@ -22,8 +22,8 @@ A step is marked Done only after its test point has passed.
 | 2.6 | Azure deployment and CI/CD | In progress | Deployed by script and tested; pipeline deploy stages never ran |
 | 2.7 | Monitoring instrumentation (Grafana stack) | In progress | Complete locally; Azure apps did not export telemetry |
 | 3.1 | Dashboards and queries | Done | Six dashboards, every query checked |
-| 3.2 | Alerts, SLOs, runbook, drills | Done | 10 of 12 alerts fired, five drills |
-| 3.3 | Test and evaluation report | In progress | Open: golden sets, T8, 10-minute load test |
+| 3.2 | Alerts, SLOs, runbook, drills | Done | 11 of 12 alerts fired, five drills |
+| 3.3 | Test and evaluation report | In progress | Load, T8 done; golden sets written, not run (no model) |
 | 3.4 | Documentation | Done | README, design note, HOW_TO_TEST |
 | 3.5 | Evidence, zip, GitHub | Done | Evidence, zip, GitHub |
 
@@ -43,3 +43,8 @@ A step is marked Done only after its test point has passed.
   - Added 26 tests for requirements that were built but untested.
 - 2026-12-17, from 18:35 IST: the subscription administrator's account deleted this project's Azure apps, jobs and image registry. The database, Key Vault, AI Search and storage still existed at 18:55 IST. Nothing was redeployed. `infra/` can recreate them.
 - Repository renamed to EY-capstone-3.
+- 2026-12-17, evening: the administrator deleted the whole Azure resource group, including the model and the search index. Agents cannot run until a new group exists.
+- Booking bottleneck found and fixed: 200 users p95 9.9 s to 3.6 s, 40 to 89 requests a second. 10-minute run, T8 and DatabasePressure done.
+- Added: golden sets and runner, alert rule tests, backlog, ownership table, dashboard panels for replicas, revision and failed calls, a trace per drill.
+- Azure templates now create their own model account, Log Analytics, Application Insights and one identity per agent. They compile; they have not been deployed.
+- All Grafana screenshots retaken with the Grafana header visible.

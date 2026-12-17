@@ -16,6 +16,7 @@ from .errors import AppError, conflict, install_error_handlers, not_found
 from .events import EventConsumer, EventHandler, OutboxRelay
 from .logging import log, setup_logging
 from .middleware import CorrelationIdMiddleware
+from .runtime import settle_memory
 from .telemetry import auth_failures, setup_telemetry, start_at_zero
 from .transport import make_transport
 
@@ -33,6 +34,7 @@ def create_app(name: str, routers: Iterable[APIRouter], handlers: dict[str, Even
             if handlers:
                 jobs.append(EventConsumer(transport, name, handlers).run())
         tasks = [asyncio.create_task(j) for j in jobs]
+        settle_memory()
         log("service.started")
         yield
         for task in tasks:

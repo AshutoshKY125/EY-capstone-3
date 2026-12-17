@@ -570,6 +570,106 @@
     },
     "overrides": []
    }
+  },
+  {
+   "id": 12,
+   "title": "Replicas per service",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "count by (service_name) (count by (service_name, service_instance_id) (http_server_active_requests{service_name=~\"$service\",service_instance_id!=''}))",
+     "legendFormat": "{{service_name}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 32,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 13,
+   "title": "Deployed revision",
+   "type": "bargauge",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "count by (service_name, service_version) (count by (service_name, service_version, service_instance_id) (http_server_active_requests{service_name=~\"$service\",service_instance_id!=''}))",
+     "legendFormat": "{{service_name}} revision {{service_version}}",
+     "instant": true,
+     "range": false,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 32,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
   }
  ]
 }

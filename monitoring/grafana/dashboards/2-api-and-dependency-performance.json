@@ -291,7 +291,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum by (target, state) (increase(sh_circuit_events[$__rate_interval]))",
+     "expr": "sum by (target, state) (increase(sh_circuit_events[$__rate_interval])) or vector(0)",
      "legendFormat": "{{target}} {{state}}",
      "instant": false,
      "range": true,
@@ -332,6 +332,104 @@
   },
   {
    "id": 7,
+   "title": "Failed outgoing calls",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (service_name) (increase(http_client_duration_count{service_name=~\"$service\",http_status_code=~\"5..\"}[$__rate_interval])) or vector(0)",
+     "legendFormat": "{{service_name}}",
+     "instant": false,
+     "range": true,
+     "queryType": null,
+     "datasource": {
+      "uid": "prom"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 8,
+   "title": "Dependency failures in logs",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "loki"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (service_name) (count_over_time({service_name=~\".+\"} |~ `dependency.failed|gateway.upstream_failed` [$__interval]))",
+     "legendFormat": "{{service_name}}",
+     "instant": false,
+     "range": true,
+     "queryType": "range",
+     "datasource": {
+      "uid": "loki"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 24,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic",
+      "fixedColor": "#b08968"
+     },
+     "noValue": null
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 9,
    "title": "Service map",
    "type": "nodeGraph",
    "datasource": {
@@ -359,7 +457,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 24,
+    "y": 32,
     "w": 24,
     "h": 8
    },

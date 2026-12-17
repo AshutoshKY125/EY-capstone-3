@@ -1,0 +1,118 @@
+{
+  "target": "http://127.0.0.1:18080",
+  "users": 50,
+  "seconds": 120,
+  "operations": {
+    "search": {
+      "requests": 2445,
+      "failed": 0,
+      "conflicts_409": 0,
+      "limited_429": 0,
+      "p50_ms": 107,
+      "under_800ms_pct": 98.7,
+      "p95_ms": 432,
+      "max_ms": 1407
+    },
+    "book": {
+      "requests": 2445,
+      "failed": 1,
+      "conflicts_409": 1,
+      "limited_429": 0,
+      "p50_ms": 174,
+      "under_800ms_pct": 98.5,
+      "p95_ms": 575,
+      "max_ms": 1722
+    },
+    "cancel": {
+      "requests": 2220,
+      "failed": 0,
+      "conflicts_409": 0,
+      "limited_429": 0,
+      "p50_ms": 88,
+      "under_800ms_pct": 99.3,
+      "p95_ms": 352,
+      "max_ms": 1375
+    }
+  },
+  "requests_per_second": 59.2,
+  "booking_timeline": [
+    {
+      "second": 0,
+      "requests": 228,
+      "failed": 0,
+      "p95_ms": 794
+    },
+    {
+      "second": 10,
+      "requests": 211,
+      "failed": 0,
+      "p95_ms": 374
+    },
+    {
+      "second": 20,
+      "requests": 210,
+      "failed": 0,
+      "p95_ms": 278
+    },
+    {
+      "second": 30,
+      "requests": 197,
+      "failed": 0,
+      "p95_ms": 639
+    },
+    {
+      "second": 40,
+      "requests": 179,
+      "failed": 1,
+      "p95_ms": 929
+    },
+    {
+      "second": 50,
+      "requests": 198,
+      "failed": 0,
+      "p95_ms": 519
+    },
+    {
+      "second": 60,
+      "requests": 194,
+      "failed": 0,
+      "p95_ms": 862
+    },
+    {
+      "second": 70,
+      "requests": 207,
+      "failed": 0,
+      "p95_ms": 350
+    },
+    {
+      "second": 80,
+      "requests": 206,
+      "failed": 0,
+      "p95_ms": 437
+    },
+    {
+      "second": 90,
+      "requests": 199,
+      "failed": 0,
+      "p95_ms": 438
+    },
+    {
+      "second": 100,
+      "requests": 216,
+      "failed": 0,
+      "p95_ms": 571
+    },
+    {
+      "second": 110,
+      "requests": 194,
+      "failed": 0,
+      "p95_ms": 506
+    },
+    {
+      "second": 120,
+      "requests": 6,
+      "failed": 0,
+      "p95_ms": 487
+    }
+  ]
+}

@@ -69,8 +69,8 @@ class Camera:
         import json
         board = next((ROOT / "monitoring/grafana/dashboards").glob(f"{number}-*.json"))
         rows = max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in json.loads(board.read_text("utf-8"))["panels"])
-        parts = -(-(rows * 38 + 60 - HEIGHT) // STEP) + 1
-        self.url(f"{GRAFANA}/d/sh-{number}?kiosk&from={start}&to={end}",
+        parts = -(-(rows * 38 + 180 - HEIGHT) // STEP) + 1
+        self.url(f"{GRAFANA}/d/sh-{number}?from={start}&to={end}",
                  name or f"03_Dashboards/Dashboard_{number}_{BOARDS[number]}", 7, parts)
 
     def login(self, user: str):

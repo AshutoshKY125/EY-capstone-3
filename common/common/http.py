@@ -1,5 +1,6 @@
 """Outgoing service calls: timeout, retry with backoff, circuit breaker, identity propagation."""
 import random
+import ssl
 import threading
 import time
 
@@ -11,8 +12,15 @@ from .errors import AppError
 from .logging import log
 from .telemetry import circuit_events
 
-_client = httpx.Client(timeout=get_settings().http_timeout_seconds,
-                       limits=httpx.Limits(max_connections=100, max_keepalive_connections=40))
+_local = threading.local()
+_tls = ssl.create_default_context()  # loading the certificates takes time, so it is done once
+
+
+def _client() -> httpx.Client:
+    """One client per worker thread. A shared httpx pool is guarded by one lock, and under load most threads waited for it."""
+    if not hasattr(_local, "client"):
+        _local.client = httpx.Client(timeout=get_settings().http_timeout_seconds, verify=_tls)
+    return _local.client
 
 
 class CircuitBreaker:
@@ -86,7 +94,7 @@ def _send(service, method, path, token, json, params, retry) -> httpx.Response:
         if not breaker.allow():
             break
         try:
-            response = _client.request(method, service_url(service) + path, json=json, params=params,
+            response = _client().request(method, service_url(service) + path, json=json, params=params,
                                        headers=headers)
             breaker.record(response.status_code < 500)
             if response.status_code < 500:

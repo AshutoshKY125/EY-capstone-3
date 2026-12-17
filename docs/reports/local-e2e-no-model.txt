@@ -1,0 +1,91 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-8.3.5, pluggy-1.7.0 -- C:\Users\Administrator\Desktop\Trainings\Milestone\Milestone_submission_3\Milestone-3\.venv\Scripts\python.exe
+rootdir: C:\Users\Administrator\Desktop\Trainings\Milestone\Milestone_submission_3\Milestone-3
+plugins: anyio-4.16.0, Faker-37.1.0
+collecting ... collected 49 items
+
+tests/test_core.py::test_unauthenticated_and_forged_tokens_are_rejected PASSED [  2%]
+tests/test_core.py::test_client_credentials_endpoint_is_not_public PASSED [  4%]
+tests/test_core.py::test_patient_cannot_read_another_patient_and_it_is_audited PASSED [  6%]
+tests/test_core.py::test_minimal_view_hides_contact_details PASSED       [  8%]
+tests/test_core.py::test_duplicate_registration_is_refused PASSED        [ 10%]
+tests/test_core.py::test_twenty_parallel_bookings_give_one_success PASSED [ 12%]
+tests/test_core.py::test_cancelled_slot_is_offered_to_the_waiting_list PASSED [ 14%]
+tests/test_core.py::test_booking_event_marks_the_slot_in_the_doctor_service PASSED [ 16%]
+tests/test_scenarios.py::test_scenario_2_walk_in_to_paid_invoice PASSED  [ 18%]
+tests/test_scenarios.py::test_scenario_3_critical_value_reaches_the_doctor FAILED [ 20%]
+tests/test_scenarios.py::test_scenario_4_admission_to_claim PASSED       [ 22%]
+tests/test_scenarios.py::test_cancelled_admission_is_not_billed PASSED   [ 24%]
+tests/test_scenarios.py::test_role_matrix_is_enforced[patient1-get-/v1/encounters] PASSED [ 26%]
+tests/test_scenarios.py::test_role_matrix_is_enforced[patient1-get-/v1/beds] PASSED [ 28%]
+tests/test_scenarios.py::test_role_matrix_is_enforced[receptionist-get-/v1/encounters] PASSED [ 30%]
+tests/test_scenarios.py::test_role_matrix_is_enforced[lab-get-/v1/invoices] PASSED [ 32%]
+tests/test_scenarios.py::test_role_matrix_is_enforced[pharmacist-get-/v1/encounters] PASSED [ 34%]
+tests/test_scenarios.py::test_role_matrix_is_enforced[sre-get-/v1/patients] PASSED [ 36%]
+tests/test_scenarios.py::test_role_matrix_is_enforced[nurse-post-/v1/prescriptions] PASSED [ 38%]
+tests/test_scenarios.py::test_role_matrix_is_enforced[billing-get-/v1/lab/orders] PASSED [ 40%]
+tests/test_scenarios.py::test_notification_outage_loses_and_repeats_nothing FAILED [ 42%]
+tests/test_scenarios.py::test_malformed_event_is_dead_lettered_and_others_continue PASSED [ 44%]
+tests/test_scenarios.py::test_duplicate_event_has_one_effect PASSED      [ 46%]
+tests/test_requirements.py::test_role_matrix_matches_the_guide[patient1] PASSED [ 48%]
+tests/test_requirements.py::test_role_matrix_matches_the_guide[reception] PASSED [ 51%]
+tests/test_requirements.py::test_role_matrix_matches_the_guide[doctor1] PASSED [ 53%]
+tests/test_requirements.py::test_role_matrix_matches_the_guide[nurse] PASSED [ 55%]
+tests/test_requirements.py::test_role_matrix_matches_the_guide[lab] PASSED [ 57%]
+tests/test_requirements.py::test_role_matrix_matches_the_guide[pharmacist] PASSED [ 59%]
+tests/test_requirements.py::test_role_matrix_matches_the_guide[billing] PASSED [ 61%]
+tests/test_requirements.py::test_role_matrix_matches_the_guide[admin] PASSED [ 63%]
+tests/test_requirements.py::test_role_matrix_matches_the_guide[sre] PASSED [ 65%]
+tests/test_requirements.py::test_slots_are_created_blocked_and_queried PASSED [ 67%]
+tests/test_requirements.py::test_patient_updates_contact_details_and_it_is_audited PASSED [ 69%]
+tests/test_requirements.py::test_reschedule_releases_the_old_slot PASSED [ 71%]
+tests/test_requirements.py::test_low_stock_is_reported_once PASSED       [ 73%]
+tests/test_requirements.py::test_transfer_moves_the_patient_and_frees_the_bed PASSED [ 75%]
+tests/test_requirements.py::test_reminders_are_due_24_and_2_hours_before PASSED [ 77%]
+tests/test_requirements.py::test_rejected_draft_has_no_effect FAILED     [ 79%]
+tests/test_requirements.py::test_preferences_need_consent PASSED         [ 81%]
+tests/test_requirements.py::test_sre_sees_no_patient_content PASSED      [ 83%]
+tests/test_requirements.py::test_large_request_is_refused PASSED         [ 85%]
+tests/test_requirements.py::test_expired_token_is_rejected PASSED        [ 87%]
+tests/test_requirements.py::test_five_wrong_passwords_lock_the_account PASSED [ 89%]
+tests/test_requirements.py::test_audit_records_cannot_be_changed PASSED  [ 91%]
+tests/test_requirements.py::test_no_show_is_recorded PASSED              [ 93%]
+tests/test_requirements.py::test_failed_delivery_is_retried FAILED       [ 95%]
+tests/test_requirements.py::test_dead_lettered_event_is_replayed PASSED  [ 97%]
+tests/test_requirements.py::test_late_acknowledgement_raises_the_sev1_alert SKIPPED [100%]
+
+================================== FAILURES ===================================
+______________ test_scenario_3_critical_value_reaches_the_doctor ______________
+tests\test_scenarios.py:99: in test_scenario_3_critical_value_reaches_the_doctor
+    eventually(lambda: any(n["urgent"] and order in n["message"] and n["status"] == "sent"
+tests\conftest.py:76: in eventually
+    raise AssertionError("Condition was not met in time")
+E   AssertionError: Condition was not met in time
+_____________ test_notification_outage_loses_and_repeats_nothing ______________
+tests\test_scenarios.py:170: in test_notification_outage_loses_and_repeats_nothing
+    eventually(confirmations, 60)
+tests\conftest.py:76: in eventually
+    raise AssertionError("Condition was not met in time")
+E   AssertionError: Condition was not met in time
+______________________ test_rejected_draft_has_no_effect ______________________
+tests\test_requirements.py:115: in test_rejected_draft_has_no_effect
+    draft = task(doctor, "encounter_summary", encounter_id=encounter)
+tests\test_agents.py:16: in task
+    return ok(client.post("/v1/agent-tasks", json={"task": name, "text": text, "refs": refs}))
+tests\test_scenarios.py:22: in ok
+    assert response.status_code == code, response.text
+E   AssertionError: {"error":{"code":"LLM_UNAVAILABLE","message":"The assistant is not available right now. Try again in a minute","correlation_id":"c-284ca516d029"}}
+E   assert 503 == 200
+E    +  where 503 = <Response [503 Service Unavailable]>.status_code
+_______________________ test_failed_delivery_is_retried _______________________
+tests\test_requirements.py:197: in test_failed_delivery_is_retried
+    eventually(lambda: (n := sent()) and n["attempts"] >= 1 and n["status"] == "pending", 40)
+tests\conftest.py:76: in eventually
+    raise AssertionError("Condition was not met in time")
+E   AssertionError: Condition was not met in time
+=========================== short test summary info ===========================
+FAILED tests/test_scenarios.py::test_scenario_3_critical_value_reaches_the_doctor
+FAILED tests/test_scenarios.py::test_notification_outage_loses_and_repeats_nothing
+FAILED tests/test_requirements.py::test_rejected_draft_has_no_effect - Assert...
+FAILED tests/test_requirements.py::test_failed_delivery_is_retried - Assertio...
+============= 4 failed, 44 passed, 1 skipped in 234.43s (0:03:54) =============

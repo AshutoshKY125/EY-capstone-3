@@ -9,9 +9,12 @@ import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 
-import httpx
+import aiohttp
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from opentelemetry.propagate import inject
+from opentelemetry.trace import SpanKind
+from yarl import URL
 
 from common.auth import decode_token
 from common.config import service_url
@@ -19,6 +22,7 @@ from common.context import correlation_id
 from common.errors import AppError, error_response, install_error_handlers
 from common.logging import log, setup_logging
 from common.middleware import CorrelationIdMiddleware
+from common.runtime import settle_memory
 from common.telemetry import auth_failures, setup_telemetry, start_at_zero, tracer
 
 ROUTES = {
@@ -44,16 +48,19 @@ LOGIN_LIMIT = int(os.environ.get("LOGIN_LIMIT_PER_MINUTE", "30"))
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "90"))
 FORWARDED = ("authorization", "content-type", "accept")
 
-client: httpx.AsyncClient
+client: aiohttp.ClientSession
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     global client
-    client = httpx.AsyncClient(timeout=httpx.Timeout(UPSTREAM_TIMEOUT, connect=3),
-                               limits=httpx.Limits(max_connections=400, max_keepalive_connections=100))
-    yield
-    await client.aclose()
+    # aiohttp rather than httpx: under 200 users httpx spent much of this process on its connection pool.
+    # The short DNS cache lets new replicas receive traffic within seconds.
+    async with aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=UPSTREAM_TIMEOUT, sock_connect=3),
+            connector=aiohttp.TCPConnector(limit=400, ttl_dns_cache=5)) as client:
+        settle_memory()
+        yield
 
 
 setup_logging()
@@ -97,10 +104,24 @@ async def ready():
 
 async def _state(service: str, path: str) -> str:
     try:
-        response = await client.get(service_url(service) + path, timeout=6)
-        return "ready" if response.status_code == 200 else "degraded"
-    except httpx.HTTPError:
+        async with client.get(service_url(service) + path, timeout=aiohttp.ClientTimeout(total=6)) as response:
+            return "ready" if response.status == 200 else "degraded"
+    except (aiohttp.ClientError, TimeoutError):
         return "down"
+
+
+async def _send(method: str, url: URL, body: bytes, headers: dict) -> tuple[int, dict, bytes]:
+    """Sends once more when that is safe: the request never reached a replica, or it only reads."""
+    for attempt in (1, 2):
+        try:
+            async with client.request(method, url, data=body or None, headers=headers, allow_redirects=False) as answer:
+                return answer.status, dict(answer.headers.items()), await answer.read()
+        except TimeoutError:
+            raise
+        except aiohttp.ClientError as exc:
+            if attempt == 2 or not (method == "GET" or isinstance(exc, aiohttp.ClientConnectorError)):
+                raise
+    raise AssertionError("unreachable")
 
 
 async def authenticate(request: Request) -> dict:
@@ -156,21 +177,26 @@ async def forward(path: str, request: Request):
 
     headers = {h: request.headers[h] for h in FORWARDED if h in request.headers}
     headers["x-correlation-id"] = correlation_id.get()
-    with tracer.start_as_current_span("gateway.request", attributes={"route": parts[0], "role": role}) as span:
+    with tracer.start_as_current_span("gateway.request", kind=SpanKind.CLIENT,
+                                      attributes={"route": parts[0], "role": role}) as span:
+        inject(headers)
+        query = f"?{request.url.query}" if request.url.query else ""
+        # The path goes on exactly as it arrived, so an encoded character cannot change meaning on the way.
+        raw = request.scope["raw_path"].decode("ascii") if parts[0] != "operations" else full
         try:
-            upstream = await client.request(request.method, service_url(service) + full, content=bytes(body),
-                                            params=request.query_params, headers=headers)
-        except httpx.TimeoutException:
+            status, received, content = await _send(
+                request.method, URL(service_url(service) + raw + query, encoded=True), bytes(body), headers)
+        except TimeoutError:
             span.set_attribute("status", 504)
             log("gateway.upstream_failed", "ERROR", target=service, error_code="DEP_TIMEOUT")
             return error_response(504, "DEP_TIMEOUT", "The service took too long to answer")
-        except httpx.TransportError:
+        except aiohttp.ClientError:
             span.set_attribute("status", 503)
             log("gateway.upstream_failed", "ERROR", target=service, error_code="DEP_UNAVAILABLE")
             return error_response(503, "DEP_UNAVAILABLE", "The service is not responding. Try again shortly")
-        span.set_attribute("status", upstream.status_code)
-    passed = {h: upstream.headers[h] for h in ("content-type", "content-disposition") if h in upstream.headers}
-    return Response(upstream.content, upstream.status_code, passed)
+        span.set_attribute("status", status)
+    passed = {k: v for k, v in received.items() if k.lower() in ("content-type", "content-disposition")}
+    return Response(content, status, passed)
 
 
 setup_telemetry(app)

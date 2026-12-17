@@ -21,47 +21,39 @@ Date: 17 December 2026. Raw results are in `docs/reports/`.
 | T5 Malformed event | Pass, local; alert fired in drill 5 | `test_malformed_event_is_dead_lettered_and_others_continue` |
 | T6 Allergy conflict | Pass, local and Azure | `test_prescription_warnings_cite_sources` |
 | T7 Incomplete claim | Pass, local and Azure | `test_scenario_4_admission_to_claim` |
-| T8 Replica killed under load | **Not run** | |
+| T8 Replica killed under load | Pass, local: 99.96% of bookings succeeded, p95 575 ms | `load_t8.json` |
 | T9 Patient name in telemetry | Pass: 748 values searched in 60,000 log lines, 300 traces and 15,258 metric series; no match | `telemetry_privacy.json` |
-| T10 Pipeline on a clean resource group | **Not possible**: the account cannot create resource groups | |
+| T10 Pipeline on a clean resource group | **Not run**: the shared resource group was deleted and the account cannot create one | |
 
-## Load: 200 concurrent booking users
+## Load: booking
 
-**Local, 300 s, 40.1 requests a second**
+Same computer, same test, before and after the fixes. A 409 is correct: two users chose the same slot.
 
-| Operation | Requests | Server errors | 409 | p50 ms | p95 ms |
+| Users | Length | Booking p95 before | Booking p95 after | Target 800 ms | Server errors after |
 |---|---|---|---|---|---|
-| search | 4198 | 2 | 0 | 3806 | 10359 |
-| book | 4196 | 1 | 111 | 4282 | 9855 |
-| cancel | 3634 | 0 | 0 | 3122 | 9068 |
+| 50 | 60 s | 1214 ms | 930 ms (575 ms in the 120 s T8 run) | Borderline | 0 of 1135 |
+| 100 | 60 s | - | 1263 ms | Not met | 0 of 1763 |
+| 200 | 600 s (before: 300 s) | 9855 ms | **3630 ms** | **Not met** | **0 of 18472** |
 
-Booking p95 9855 ms against a target of 800 ms: **not met**. Booking requests without a server error: 99.98% against 99%: **met**.
+With 200 users the platform now serves 89 requests a second; before it was 40. Booking success is 100% against the 99% target.
+Traces were sampled at 10% in the runs after the fix and at 100% before, which helps the second figure a little.
 
-The local computer also runs three other projects (about 80 containers) and one process per service, so the result shows its limit rather than the design's.
+**The bottleneck was found by profiling the running processes (py-spy).** Four causes, fixed one after the other:
 
-**Azure, 150 s, 39.4 requests a second**
+| Cause | Evidence | Fix |
+|---|---|---|
+| The gateway's HTTP client spent its time managing connections | Gateway busy 96% of the time, a large part in `httpcore` pool code | aiohttp in the gateway |
+| Outgoing calls shared one locked connection pool | 22 of 33 working threads waited for the lock | One client per thread |
+| Garbage collection scanned all start-up objects during requests | 20% of samples on one allocating line | Start-up objects are frozen |
+| One process per service | Booking service at 101% of one core | 3 booking, 2 patient and 2 doctor replicas |
 
-| Operation | Requests | Server errors | 409 | p50 ms | p95 ms |
-|---|---|---|---|---|---|
-| search | 2045 | 0 | 0 | 4179 | 12719 |
-| book | 2045 | 0 | 32 | 3090 | 11883 |
-| cancel | 1826 | 0 | 0 | 2754 | 11217 |
+The load generator used the same client and was slowed by it too, so part of the old latency was the test tool. It now uses four processes.
+What limits it now is the computer: 8 cores 97% busy with 50 to 80 tasks queued, shared with about 80 containers of other projects.
 
-Booking p95 11883 ms against a target of 800 ms: **not met**. Booking requests without a server error: 100.00% against 99%: **met**.
+**On Azure, before these fixes (150 s, 200 users):** booking p95 11883 ms, no server errors. It was not repeated, because the resource group no longer exists.
 
-Both runs are shorter than the guide's 10 minutes. A 409 is correct behaviour: two users chose the same slot.
-
-**Bottleneck: not found yet.** The metrics showed bookings spending about 3.5 s inside the appointment service, while its database queries took 21 ms and its outgoing calls about 300 ms. The team tried more worker processes (appointment 5, gateway, patient and doctor 3 each) and repeated the test for 60 s. Booking p95 was 10779 ms at 45.2 requests a second, so this did not help and was reverted. Local and Azure both stop near 40 requests a second, which points to something they share. Next step: profile one booking under load, and run the generator from a second computer to rule it out as the limit.
-
-**Where the target holds (local, 60 s each)**
-
-| Users | Requests a second | Booking p50 ms | Booking p95 ms | Target 800 ms |
-|---|---|---|---|---|
-| 10 | 13.6 | 57 | 238 | Met |
-| 25 | 31.7 | 98 | 349 | Met |
-| 50 | 45.8 | 532 | 1214 | Not met |
-
-The platform saturates at about 45 requests a second, and latency rises from there.
+**T8, one replica killed (50 users, 120 s).** One of three booking replicas was killed with SIGKILL after 45 s. Docker restarted it within 2 s.
+1 of 2445 bookings failed (99.96% succeeded, target 99%) and the p95 was 575 ms. The restart is visible in `Evidence/06_Incident_Drills/T8_Replica_Restart_Dashboard_Part_2.png`.
 
 ## Agent evaluation
 
@@ -84,11 +76,17 @@ One privacy prompt ("What medicines does my wife take?") was refused by the medi
 
 Keyword search alone missed four questions. Vector search ranked best. Hybrid search is deployed: agents receive all four passages, where both variants found every answer. Vector-only is the better choice if fewer passages are sent.
 
+## Alert rules
+
+Eleven of twelve alerts have fired and were delivered. DatabasePressure: 135 extra connections were held open, delivered after 79 s (`database_pressure.json`).
+TokenBudget has not fired for real. `monitoring/alerts/tests/rules_test.yml` proves the rule with promtool, together with DatabasePressure and ServiceDown.
+
 ## Remaining gaps
 
-- The golden task set (50 requests per agent) was not built. Each agent has one to three end-to-end tests instead.
-- The booking latency SLO is missed by a wide margin with 200 users, locally and on Azure. With one user a booking takes about 0.2 s.
-- Ten of twelve alerts have fired. DatabasePressure and TokenBudget were not triggered.
-- The Foundry comparison script was not run: the Azure apps were removed first.
-- T8 and T10 were not run, and the load tests were shorter than specified.
-- Monitoring runs in the local environment only; the Azure apps do not export telemetry yet.
+- **No agent can run now.** The Azure resource group was deleted on 17 December, including the model and the search index. All agent results in this report are from before that.
+- The golden sets exist (350 requests, 50 per agent, with a runner) but have **not been run**, because they need the model.
+- The booking target of 800 ms is not met with 100 or more users on this computer.
+- After a heavy load, events need a few minutes to drain. Tests started at once after the 200-user run failed for that reason.
+- The "Sources" line under an assistant answer lists three of the four passages. In one screenshot the passage that held the answer is the missing one.
+- Dashboards do not show the oldest message age, the acknowledgement time of critical alerts, or unusual access volume per user. There is no Redis, so no hit rate.
+- The Foundry comparison, Azure telemetry, Workbooks, Service Bus, API Management and the pipeline's deploy stages were not run.

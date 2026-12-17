@@ -1,6 +1,6 @@
 # Incident drills and review
 
-The drills ran on 17 December 2026 on the local platform with `tests/drills/run_drills.py`. Times are measured by the script: from the fault until the on-call channel received the alert, and from the fix until recovery was confirmed. Alert windows are shortened for training (see `monitoring/alerts/rules.yml`). Screenshots are in `Evidence/06_Incident_Drills`.
+The drills ran on 17 December 2026 on the local platform with `tests/drills/run_drills.py`. Times are measured by the script: from the fault until the on-call channel received the alert, and from the fix until recovery was confirmed. Alert windows are shortened for training (see `monitoring/alerts/rules.yml`). Screenshots of the alert, the dashboard and a trace are in `Evidence/06_Incident_Drills`. The trace for drill 5 comes from a repeat the same evening: an unreadable message had no trace before.
 
 | # | Fault | Start (UTC) | Alert | Seconds to alert | Seconds to confirmed recovery | Result |
 |---|---|---|---|---|---|---|

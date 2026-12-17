@@ -1,10 +1,14 @@
-// Shared cloud resources. Only adds resources; nothing that already exists in the group is changed,
-// apart from role assignments on the reused Foundry account.
+// Shared cloud resources. Only adds resources; nothing that already exists in the group is changed.
 targetScope = 'resourceGroup'
 
 param location string = 'eastus2'
 param suffix string = 'ashu-capstone3'
-param foundryName string = 'Foundry-Ashu'
+@description('A deleted vault keeps its name for seven days, so a rebuild needs a new one.')
+param vaultName string = 'kv-${suffix}-r2'
+param chatCapacity int = 100
+param embedCapacity int = 100
+@description('GitHub repository whose main branch may deploy.')
+param githubRepository string = 'AshutoshKY125/EY-capstone-3'
 param searchSku string = 'basic'
 @description('Separate because AI Search capacity differs between regions.')
 param searchLocation string = 'eastus'
@@ -28,7 +32,10 @@ param databasePasswords object
 var compact = replace(suffix, '-', '')
 var tags = { project: 'ashu-capstone3', data: 'synthetic' }
 var services = ['identity', 'patient', 'doctor-staff', 'appointment', 'emr', 'lab', 'pharmacy', 'billing', 'bed-ward', 'notification']
-var workloads = concat(services, ['gateway', 'web', 'mcp', 'agents', 'dbadmin'])
+var agents = ['concierge', 'triage', 'clinical-docs', 'lab-results', 'pharmacy-safety', 'billing-insurance', 'operations']
+var agentsWithSearch = ['concierge', 'triage', 'lab-results', 'pharmacy-safety', 'billing-insurance']
+var workloads = concat(services, ['gateway', 'web', 'mcp', 'agents', 'dbadmin', 'otel'], map(agents, a => 'agent-${a}'))
+var modelUsers = concat(['agents'], map(agents, a => 'agent-${a}'))
 var events = loadJsonContent('../events/catalogue.json')
 var topics = union(map(items(events), e => e.value.topic), [])
 var pairs = union(flatten(map(items(events), e => map(e.value.consumers, c => '${e.value.topic}|${c}'))), [])
@@ -51,10 +58,13 @@ var secretAccess = concat(
     { workload: 'mcp', secret: 'service-client-secret' }
     { workload: 'mcp', secret: 'patient-ref-hmac-key' }
     { workload: 'gateway', secret: 'patient-ref-hmac-key' }
+    { workload: 'otel', secret: 'appinsights-connection' }
   ],
+  flatten(map(agents, a => map(['service-client-secret', 'patient-ref-hmac-key'], k => { workload: 'agent-${a}', secret: k }))),
   map(databases, d => { workload: 'dbadmin', secret: '${d}-db-password' }))
 
 var roles = {
+  acrPush: '8311e382-0749-4cb8-b61a-304f252e45ec'
   acrPull: '7f951dda-4ed3-4680-a7ca-43fe172d538d'
   secretsUser: '4633458b-17de-408a-b874-0445c86b69e6'
   blobContributor: 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
@@ -90,7 +100,7 @@ resource acrPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for (w,
 }]
 
 resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
-  name: 'kv-${suffix}'
+  name: vaultName
   location: location
   tags: tags
   properties: {
@@ -142,7 +152,7 @@ resource secretRoles 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for
     principalId: ids[indexOf(workloads, a.workload)].properties.principalId
     principalType: 'ServicePrincipal'
   }
-  dependsOn: [vaultSecrets, dbSecrets, dbPasswordSecrets, brokerSecret, adminSecret]
+  dependsOn: [vaultSecrets, dbSecrets, dbPasswordSecrets, brokerSecret, adminSecret, insightsSecret]
 }]
 var secretNames = union(map(secretAccess, a => a.secret), [])
 resource secretRef 'Microsoft.KeyVault/vaults/secrets@2023-07-01' existing = [for n in secretNames: {
@@ -212,37 +222,98 @@ resource search 'Microsoft.Search/searchServices@2024-06-01-preview' = {
   }
 }
 
-resource searchRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(search.id, 'agents', roles.searchIndexReader)
+resource searchRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for a in agentsWithSearch: {
+  name: guid(search.id, 'agent-${a}', roles.searchIndexReader)
   scope: search
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.searchIndexReader)
-    principalId: ids[indexOf(workloads, 'agents')].properties.principalId
+    principalId: ids[indexOf(workloads, 'agent-${a}')].properties.principalId
     principalType: 'ServicePrincipal'
+  }
+}]
+
+resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
+  name: 'foundry-${suffix}'
+  location: location
+  tags: tags
+  kind: 'AIServices'
+  sku: { name: 'S0' }
+  identity: { type: 'SystemAssigned' }
+  properties: {
+    customSubDomainName: 'foundry-${suffix}'
+    allowProjectManagement: true
+    publicNetworkAccess: 'Enabled'
+  }
+  resource project 'projects' = {
+    name: 'proj-${suffix}'
+    location: location
+    tags: tags
+    identity: { type: 'SystemAssigned' }
+    properties: { displayName: 'Smart Hospital' }
   }
 }
 
-resource foundry 'Microsoft.CognitiveServices/accounts@2024-10-01' existing = { name: foundryName }
+resource chatModel 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = {
+  parent: foundry
+  name: 'gpt-4.1'
+  sku: { name: 'GlobalStandard', capacity: chatCapacity }
+  properties: { model: { format: 'OpenAI', name: 'gpt-4.1', version: '2025-04-14' } }
+  dependsOn: [foundry::project]
+}
 
-resource foundryRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(foundry.id, suffix, 'agents', roles.openAiUser)
+resource embedModel 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = {
+  parent: foundry
+  name: 'text-embedding-3-small'
+  sku: { name: 'GlobalStandard', capacity: embedCapacity }
+  properties: { model: { format: 'OpenAI', name: 'text-embedding-3-small', version: '1' } }
+  dependsOn: [chatModel]
+}
+
+resource foundryRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for w in modelUsers: {
+  name: guid(foundry.id, suffix, w, roles.openAiUser)
   scope: foundry
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.openAiUser)
-    principalId: ids[indexOf(workloads, 'agents')].properties.principalId
+    principalId: ids[indexOf(workloads, w)].properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}]
+
+// Lets the billing agent use the one agent that is hosted in Foundry Agent Service.
+resource foundryAgentRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(foundry.id, suffix, 'agent-billing-insurance', roles.foundryUser)
+  scope: foundry
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.foundryUser)
+    principalId: ids[indexOf(workloads, 'agent-billing-insurance')].properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
 
-// Lets the agents use the one agent that is hosted in Foundry Agent Service.
-resource foundryAgentRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(foundry.id, suffix, 'agents', roles.foundryUser)
-  scope: foundry
+// The daily cap limits the cost of a runaway log.
+resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
+  name: 'log-${suffix}'
+  location: location
+  tags: tags
   properties: {
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.foundryUser)
-    principalId: ids[indexOf(workloads, 'agents')].properties.principalId
-    principalType: 'ServicePrincipal'
+    sku: { name: 'PerGB2018' }
+    retentionInDays: 30
+    workspaceCapping: { dailyQuotaGb: 5 }
   }
+}
+
+resource insights 'Microsoft.Insights/components@2020-02-02' = {
+  name: 'appi-${suffix}'
+  location: location
+  tags: tags
+  kind: 'web'
+  properties: { Application_Type: 'web', WorkspaceResourceId: workspace.id, IngestionMode: 'LogAnalytics' }
+}
+
+resource insightsSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
+  parent: vault
+  name: 'appinsights-connection'
+  properties: { value: insights.properties.ConnectionString }
 }
 
 resource appsEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' = {
@@ -251,8 +322,37 @@ resource appsEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' = {
   tags: tags
   properties: {
     workloadProfiles: [{ name: 'Consumption', workloadProfileType: 'Consumption' }]
+    appLogsConfiguration: {
+      destination: 'log-analytics'
+      logAnalyticsConfiguration: { customerId: workspace.properties.customerId, sharedKey: workspace.listKeys().primarySharedKey }
+    }
     // Encrypts traffic between the apps.
     peerTrafficConfiguration: { encryption: { enabled: true } }
+  }
+}
+
+// The pipeline signs in with a GitHub token, so no Azure secret is stored in GitHub.
+resource deployId 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: 'id-deploy-${suffix}'
+  location: location
+  tags: tags
+  resource github 'federatedIdentityCredentials' = {
+    name: 'github-main'
+    properties: {
+      issuer: 'https://token.actions.githubusercontent.com'
+      subject: 'repo:${githubRepository}:ref:refs/heads/main'
+      audiences: ['api://AzureADTokenExchange']
+    }
+  }
+}
+
+resource deployPush 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(acr.id, 'deploy', roles.acrPush)
+  scope: acr
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.acrPush)
+    principalId: deployId.properties.principalId
+    principalType: 'ServicePrincipal'
   }
 }
 
@@ -324,3 +424,5 @@ output vaultUri string = vault.properties.vaultUri
 output postgresHost string = postgres.properties.fullyQualifiedDomainName
 output searchEndpoint string = 'https://${search.name}.search.windows.net'
 output blobEndpoint string = storage.properties.primaryEndpoints.blob
+output foundryEndpoint string = 'https://foundry-${suffix}.openai.azure.com/'
+output deployClientId string = deployId.properties.clientId

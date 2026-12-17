@@ -1,0 +1,48 @@
+# Tests for alert rules, run with promtool:
+#   docker compose exec prometheus promtool test rules /etc/prometheus/alerts/tests/rules_test.yml
+# They prove for each rule that it fires on its condition and stays silent below it.
+rule_files: [../rules.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    name: TokenBudget fires above 80 percent of 400,000 tokens
+    input_series:
+      - { series: 'sh_llm_tokens{agent="concierge",kind="in"}', values: "0+20000x20" }
+      - { series: 'sh_llm_tokens{agent="triage",kind="in"}', values: "0+1000x20" }
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: TokenBudget
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TokenBudget
+        exp_alerts:
+          - exp_labels: { severity: sev3, agent: concierge }
+            exp_annotations: { summary: "concierge has used 80 percent of its daily tokens", runbook: "runbook.md#tokenbudget" }
+  - interval: 15s
+    name: DatabasePressure fires on connections
+    input_series:
+      - { series: 'postgresql_backends{db="a"}', values: "100x8 250x20" }
+      - { series: 'postgresql_connection_max', values: "300x28" }
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DatabasePressure
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: DatabasePressure
+        exp_alerts:
+          - exp_labels: { severity: sev3 }
+            exp_annotations: { summary: "PostgreSQL is under pressure", runbook: "runbook.md#databasepressure" }
+  - interval: 15s
+    name: ServiceDown fires for the service that stopped only
+    input_series:
+      - { series: 'httpcheck_status{http_url="http://lab",http_status_class="2xx"}', values: "1x4 0x12" }
+      - { series: 'httpcheck_status{http_url="http://emr",http_status_class="2xx"}', values: "1x16" }
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ServiceDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels: { severity: sev1, http_url: "http://lab" }
+            exp_annotations: { summary: "http://lab is not answering", runbook: "runbook.md#servicedown" }

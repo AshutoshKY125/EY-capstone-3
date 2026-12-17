@@ -1,0 +1,5 @@
+{
+  "fault": "135 extra connections held for 150 seconds",
+  "alert": "DatabasePressure",
+  "seconds_to_alert": 79
+}

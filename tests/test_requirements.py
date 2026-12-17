@@ -36,7 +36,7 @@ def test_slots_are_created_blocked_and_queried(api):  # DOC-1
     admin, day = api("admin"), date.today() + timedelta(days=40)
     ok(admin.post("/v1/slots", json={"doctor_id": "D-07", "from_date": str(day), "days": 1}), 201)
     query = {"on": str(day), "department": "orthopaedics"}
-    slots = ok(admin.get("/v1/slots", params=query))["items"]
+    slots = [s for s in ok(admin.get("/v1/slots", params=query))["items"] if s["doctor_id"] == "D-07"]
     assert len(slots) == 8
     assert ok(admin.post("/v1/slots", json={"doctor_id": "D-07", "from_date": str(day), "days": 1}), 201)["created"] == 0
     target = next(s for s in slots if s["status"] == "free")["id"]
@@ -96,8 +96,9 @@ def test_transfer_moves_the_patient_and_frees_the_bed(api, new_patient):  # BED-
 
 def test_reminders_are_due_24_and_2_hours_before(api, new_patient):  # NOT-1
     slot = free_slot(api, "paediatrics")
-    day = date.today() + timedelta(days=5)
-    slot = ok(api("reception").get("/v1/appointments/slots", params={"on": str(day), "department": "paediatrics"}))["items"][0]
+    days = (date.today() + timedelta(days=n) for n in range(3, 60))  # later than both reminders
+    slot = next(s for day in days for s in ok(api("reception").get("/v1/appointments/slots", params={
+        "on": str(day), "department": "paediatrics"}))["items"])
     ok(api("reception").post("/v1/appointments", json={"patient_id": new_patient["id"], "slot_id": slot["id"]}), 201)
     start = datetime.fromisoformat(slot["starts_at"])
 

@@ -10,6 +10,9 @@ x-env: &env
   RUN_MIGRATIONS: "true"
   LOG_LEVEL: INFO
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  APP_REVISION: "${APP_REVISION:-local}"
+  OTEL_TRACES_SAMPLER: parentbased_traceidratio
+  OTEL_TRACES_SAMPLER_ARG: "${TRACES_RATIO:-1}" # 1 keeps every trace; lower it for heavy load
   BROKER_URL: amqp://hospital:${BROKER_PASSWORD}@broker:5672/
   SERVICE_CLIENT_SECRET: ${SERVICE_CLIENT_SECRET}
   PATIENT_REF_HMAC_KEY: ${PATIENT_REF_HMAC_KEY}
@@ -22,6 +25,9 @@ x-agent: &agent
 x-agent-env: &agent-env
   LOG_LEVEL: INFO
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  APP_REVISION: "${APP_REVISION:-local}"
+  OTEL_TRACES_SAMPLER: parentbased_traceidratio
+  OTEL_TRACES_SAMPLER_ARG: "${TRACES_RATIO:-1}" # 1 keeps every trace; lower it for heavy load
   SERVICE_CLIENT_SECRET: ${SERVICE_CLIENT_SECRET}
   PATIENT_REF_HMAC_KEY: ${PATIENT_REF_HMAC_KEY}
   AOAI_ENDPOINT: ${AOAI_ENDPOINT:-}
@@ -66,6 +72,9 @@ services:
       SERVICE_NAME: api-gateway
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-600}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      APP_REVISION: "${APP_REVISION:-local}"
+      OTEL_TRACES_SAMPLER: parentbased_traceidratio
+      OTEL_TRACES_SAMPLER_ARG: "${TRACES_RATIO:-1}"
     ports: ["127.0.0.1:18080:8000"]
     depends_on: [identity-service]
 
@@ -81,6 +90,7 @@ services:
 
   patient-service:
     <<: *service
+    deploy: { replicas: 2 }
     build: { context: ., dockerfile: services/patient/Dockerfile }
     environment:
       <<: *env
@@ -90,6 +100,7 @@ services:
 
   doctor-staff-service:
     <<: *service
+    deploy: { replicas: 2 }
     build: { context: ., dockerfile: services/doctor_staff/Dockerfile }
     environment:
       <<: *env
@@ -98,6 +109,7 @@ services:
 
   appointment-service:
     <<: *service
+    deploy: { replicas: 3 }
     build: { context: ., dockerfile: services/appointment/Dockerfile }
     environment:
       <<: *env

@@ -131,6 +131,23 @@ Images are tagged with the commit id. Only the web app and the gateway are publi
 | `PATIENT_REF_HMAC_KEY` | Pseudonymous patient references |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Telemetry collector |
 
+## Ownership
+
+Everything in this repository was built by one person, so every area has the same owner.
+
+| Area | Owner | Where |
+|---|---|---|
+| Identity, gateway, shared library | AshutoshKY125 | `services/identity`, `gateway`, `common` |
+| Patient, doctor and staff, appointment | AshutoshKY125 | `services/patient`, `services/doctor_staff`, `services/appointment` |
+| Clinical services: EMR, lab, pharmacy | AshutoshKY125 | `services/emr`, `services/lab`, `services/pharmacy` |
+| Billing, bed and ward, notification | AshutoshKY125 | `services/billing`, `services/bed_ward`, `services/notification` |
+| Agents, knowledge base, evaluation | AshutoshKY125 | `agents`, `data/knowledge` |
+| Web application | AshutoshKY125 | `web` |
+| Infrastructure and pipeline | AshutoshKY125 | `infra`, `.github` |
+| Monitoring, alerts and on-call | AshutoshKY125 | `monitoring` |
+
+The backlog is in [docs/BACKLOG.md](docs/BACKLOG.md).
+
 ## Repository
 
 | Folder | Content |

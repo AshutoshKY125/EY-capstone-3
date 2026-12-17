@@ -134,7 +134,7 @@
   },
   {
    "id": 3,
-   "title": "No-shows",
+   "title": "No-show rate",
    "type": "stat",
    "datasource": {
     "uid": "prom"
@@ -142,7 +142,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(increase(sh_appointments_noshow[$__range])) or vector(0)",
+     "expr": "(sum(increase(sh_appointments_noshow[$__range])) or vector(0)) / sum(increase(sh_appointments_booked[$__range]))",
      "legendFormat": "__auto",
      "instant": true,
      "range": false,
@@ -171,12 +171,12 @@
    },
    "fieldConfig": {
     "defaults": {
-     "unit": "short",
+     "unit": "percentunit",
      "color": {
       "mode": "fixed",
       "fixedColor": "#b08968"
      },
-     "noValue": "0"
+     "noValue": "No data"
     },
     "overrides": []
    }

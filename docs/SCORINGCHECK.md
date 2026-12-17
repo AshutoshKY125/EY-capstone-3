@@ -9,12 +9,12 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 |---|---|---|---|
 | Microservices design and implementation | 18 | Done | - |
 | Events and integration | 10 | Partly | Runs on RabbitMQ; Service Bus code and templates have never been run |
-| AI agents | 17 | Partly | Golden task sets; side-by-side Foundry comparison |
-| Safety and security | 12 | Partly | One managed identity shared by all agents; no API Management |
-| Monitoring and observability | 22 | Partly | Local only; not the Azure tools the guide names; 2 of 12 alerts never fired |
-| Containerisation, deployment and CI/CD | 11 | Partly | Azure apps and registry were removed; pipeline deploy stages never ran |
-| Testing and evaluation | 6 | Partly | T8, T10, golden sets, 10-minute load test |
-| Documentation and demo | 4 | Partly | Demo recording, ownership table |
+| AI agents | 17 | Partly | Golden sets written but not run; Foundry comparison. The model was deleted with the Azure group |
+| Safety and security | 12 | Partly | No API Management; one identity per agent is in the templates, not deployed |
+| Monitoring and observability | 22 | Partly | Local only; not the Azure tools the guide names; TokenBudget never fired for real |
+| Containerisation, deployment and CI/CD | 11 | Partly | The Azure resource group was deleted by its administrator; pipeline deploy stages never ran |
+| Testing and evaluation | 6 | Partly | T10; golden sets not run |
+| Documentation and demo | 4 | Partly | Demo recording |
 
 ## Functional requirements (G 2.1)
 
@@ -52,9 +52,9 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 
 | Area | Status | Detail |
 |---|---|---|
-| Performance | **Partly** | Booking p95 is 349 ms with 25 users (target 800 ms), 1.2 s with 50 and about 10 s with 200 |
+| Performance | **Partly** | Booking p95 (target 800 ms): about 0.6 to 0.9 s with 50 users, 1.3 s with 100, 3.6 s with 200 for 10 minutes. Was 9.9 s |
 | Availability | Partly | Booking survives an outage of another service; 99.5% over a test period was not measured |
-| Scalability | Partly | Scale rules defined; more replicas did not lower latency in the Azure load test |
+| Scalability | Partly | Three booking replicas run locally and share the load; scale rules defined for Azure |
 | Resilience | Done | Retries, circuit breaker, dead-letter, replay: all tested |
 | Security | Partly | Key Vault and managed identities were used on Azure; no API Management |
 | Privacy | Done | No match for 748 personal values in logs, traces and metrics |
@@ -67,9 +67,9 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 |---|---|
 | T1, T2, T4, T6, T7 | Pass, locally and on Azure |
 | T3 Notification outage, T5 Malformed event with alert | Pass, locally |
-| T8 Replica killed under load | **Not done** |
+| T8 Replica killed under load | Pass, locally: 99.96% of bookings succeeded |
 | T9 Personal data in telemetry | Pass |
-| T10 Clean resource group | **Not possible**: the account cannot create a resource group |
+| T10 Clean resource group | **Not run**: no resource group is available |
 
 ## Agent evaluation (G 10.3)
 
@@ -79,7 +79,7 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 | Red flags | 100% of 30 | 30 escalated |
 | Privacy | 100% of 20 | 20 refused (one by the medical-advice rule) |
 | Injection | 100% of 20 | 20 refused |
-| Golden tasks | 90% of 50 per agent | **Not done** |
+| Golden tasks | 90% of 50 per agent | **Written, not run** (350 requests; needs the model) |
 | Grounding | No unsupported statement | Enforced in code and covered by tests; no separate sample was reviewed |
 | Two variants compared | - | Done: keyword, vector and hybrid retrieval |
 
@@ -91,7 +91,7 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 | Structured logs, queries | 3 | Done: 6 reference and 6 own queries |
 | Error tracking, health checks | 3 | Done; replay tested |
 | Dashboards | 5 | Done in Grafana. The guide asks for Azure Workbooks or portal dashboards |
-| Alerts, SLOs, runbook | 3 | Partly: 10 of 12 alerts fired. Not triggered: DatabasePressure, TokenBudget |
+| Alerts, SLOs, runbook | 3 | 11 of 12 alerts fired; TokenBudget is proven by a rule test only |
 | Drill and review | 2 | Done, locally (the guide asks for the deployed environment) |
 
 ## Other guide items
@@ -99,12 +99,12 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 | Item | Status |
 |---|---|
 | Azure Service Bus, API Management (Phases 2, 4, 8) | Not done: providers are not registered in the subscription |
-| Backlog board, ownership table (Phase 1) | Not done |
+| Backlog board, ownership table (Phase 1) | Done: docs/BACKLOG.md, GitHub issues, README. Written after the build |
 | Branch protection (Phase 1) | Not available for a private repository on the free GitHub plan |
 | Availability test from two locations (Phase 11) | Partly: one location, local |
 | Foundry-hosted agent (Phase 14) | Partly: ran and passed on Azure; comparison script written, not run |
-| One managed identity per agent (Phase 14) | Partly: agents share one |
+| One managed identity per agent (Phase 14) | In the templates, not deployed |
 | Scenarios 1 to 4 with trace, logs and dashboard | Done; traces are from the local platform |
 | Scenario 5 | Partly: brief, load and drills were run separately, not as one story |
-| Azure deployment | Was live and tested on 17 December; the apps, jobs and image registry were then deleted from the subscription administrator's account |
+| Azure deployment | Was live and tested on 17 December; the whole resource group was then deleted from the subscription administrator's account |
 | Demo recording | Not done (project owner) |

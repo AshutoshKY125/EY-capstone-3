@@ -80,7 +80,7 @@ def test_calls_retry_reads_but_not_writes(monkeypatch):
     def fail(*_, **__):
         attempts.append(1)
         raise http.httpx.ConnectError("down")
-    monkeypatch.setattr(http._client, "request", fail)
+    monkeypatch.setattr(http._client(), "request", fail)
     monkeypatch.setattr(http.time, "sleep", lambda _: None)
     for method, expected in (("GET", 3), ("POST", 1)):
         attempts.clear()

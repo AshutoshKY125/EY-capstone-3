@@ -55,11 +55,15 @@ class NotificationIn(BaseModel):
     dedupe_key: str = Field(min_length=8, max_length=120)
 
 
+# Sent before everything else: a critical lab value must not wait behind thousands of booking messages.
+URGENT = ("critical_value", "triage_escalation")
+
+
 def view(n: Notification) -> dict:
     return {"id": n.id, "recipient_id": n.recipient_id, "channel": n.channel, "template": n.template,
             "message": TEMPLATES[n.template].format(**n.params), "status": n.status, "due_at": n.due_at,
             "sent_at": n.sent_at, "attempts": n.attempts, "destination": n.destination,
-            "urgent": n.template in ("critical_value", "triage_escalation")}
+            "urgent": n.template in URGENT}
 
 
 def schedule(db, key: str, template: str, recipient_id: str, params: dict, kind: str = "patient",
@@ -130,7 +134,7 @@ def deliver_due() -> int:
     with SessionLocal() as db:
         due = db.scalars(select(Notification).where(
             Notification.status == "pending", Notification.due_at <= utcnow(),
-        ).order_by(Notification.due_at).limit(20).with_for_update(skip_locked=True)).all()
+        ).order_by(Notification.template.in_(URGENT).desc(), Notification.due_at).limit(20).with_for_update(skip_locked=True)).all()
         for n in due:
             n.attempts += 1
             try:
@@ -154,6 +158,11 @@ def deliver_due() -> int:
 
 
 async def deliver() -> None:
+    """Several senders work side by side; each row is locked by the one that sends it."""
+    await asyncio.gather(*(_sender() for _ in range(4)))
+
+
+async def _sender() -> None:
     while True:
         try:
             count = await asyncio.to_thread(deliver_due)
