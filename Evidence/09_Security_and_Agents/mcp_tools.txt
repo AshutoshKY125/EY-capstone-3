@@ -1,0 +1,31 @@
+MCP server 'appointment'
+  list_departments(): Departments that can be booked, with their codes.
+  search_slots(department, on, part_of_day): Free slots for a department code on a date. part_of_day is morning, afternoon or any.
+  list_my_appointments(): The signed-in patient's upcoming appointments.
+  book_appointment(slot_id, confirmed): Books a slot for the signed-in patient. Only after the patient has explicitly confirmed.
+  reschedule_appointment(appointment_id, slot_id, confirmed): Moves an appointment. Only after the patient has explicitly confirmed.
+  cancel_appointment(appointment_id, confirmed): Cancels an appointment. Only after the patient has explicitly confirmed.
+MCP server 'patient'
+  get_patient_contact(patient_id): Whether the patient can be reached by phone and email. Values are masked.
+MCP server 'emr'
+  get_vitals(encounter_id): Latest vitals of an encounter.
+  get_allergies(patient_id): Recorded allergies of a patient.
+  get_encounter(encounter_id): Everything recorded in an encounter, for a summary.
+  get_prescription(prescription_id): Medicines and dose instructions of a prescription.
+  save_summary_draft(encounter_id, kind, content, sources): Saves a summary as a draft. It has no effect until a doctor approves it.
+MCP server 'lab'
+  get_result(order_id): Results of a lab order with units, reference ranges and flags.
+  get_reference_range(test): Reference and critical limits of a test.
+  notify_doctor(order_id, doctor_id, alert_id): Sends the urgent critical-value message to the ordering doctor. Repeating it has no effect.
+  save_explanation_draft(order_id, content, sources): Saves a patient explanation as a draft. The patient sees it only after a doctor releases it.
+MCP server 'pharmacy'
+  check_stock(drug_ids): Name, category, strength and stock of the given medicines.
+MCP server 'billing'
+  get_invoice(invoice_id): An invoice with its items and balance.
+  get_charges(patient_id): Charges that are not on an invoice yet.
+  precheck_claim(invoice_id, documents, diagnosis_code): Checks a claim against the insurer's rules. Does not submit it.
+MCP server 'operations'
+  get_occupancy(): Beds in use per ward.
+  get_waiting_times(): Patients waiting now and average wait today, per department.
+  get_stock_alerts(): Medicines at or below their reorder level.
+  query_metrics(): Appointments today and tomorrow and the 30-day no-show rate, per department.

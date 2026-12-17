@@ -1,0 +1,32 @@
+                                                            
+     Name     |    Owner     | Encoding | Locale Provider | 
+--------------+--------------+----------+-----------------+-
+ agents       | agents       | UTF8     | libc            | 
+              |              |          |                 | 
+ appointment  | appointment  | UTF8     | libc            | 
+              |              |          |                 | 
+ bed_ward     | bed_ward     | UTF8     | libc            | 
+              |              |          |                 | 
+ billing      | billing      | UTF8     | libc            | 
+              |              |          |                 | 
+ doctor_staff | doctor_staff | UTF8     | libc            | 
+              |              |          |                 | 
+ emr          | emr          | UTF8     | libc            | 
+              |              |          |                 | 
+ identity     | identity     | UTF8     | libc            | 
+              |              |          |                 | 
+ lab          | lab          | UTF8     | libc            | 
+              |              |          |                 | 
+ notification | notification | UTF8     | libc            | 
+              |              |          |                 | 
+ patient      | patient      | UTF8     | libc            | 
+              |              |          |                 | 
+ pharmacy     | pharmacy     | UTF8     | libc            | 
+              |              |          |                 | 
+ postgres     | postgres     | UTF8     | libc            | 
+ template0    | postgres     | UTF8     | libc            | 
+              |              |          |                 | 
+ template1    | postgres     | UTF8     | libc            | 
+              |              |          |                 | 
+(14 rows)
+

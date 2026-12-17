@@ -1,23 +1,23 @@
 All checks passed!
 == common
 ............                                                             [100%]
-12 passed in 1.36s
+12 passed in 1.17s
 == agents/guardrails
 ..........                                                               [100%]
-10 passed in 0.15s
+10 passed in 0.11s
 == services/bed_ward
 .....                                                                    [100%]
-5 passed in 1.31s
+5 passed in 1.20s
 == services/billing
 ....                                                                     [100%]
-4 passed in 2.09s
+4 passed in 2.01s
 == services/lab
 .........                                                                [100%]
-9 passed in 2.10s
+9 passed in 1.17s
 == services/notification
 ....                                                                     [100%]
-4 passed in 1.76s
+4 passed in 1.09s
 == services/pharmacy
 .....                                                                    [100%]
-5 passed in 1.45s
+5 passed in 1.21s
 Contracts are up to date

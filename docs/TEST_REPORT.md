@@ -6,6 +6,7 @@ Date: 17 December 2026. Raw results are in `docs/reports/`.
 |---|---|---|
 | Lint, unit, contract | 49 unit tests pass; contracts match the code | `unit-contract.txt` |
 | End to end and integration, local | 65 pass, 1 skipped (needs the Azure identity) | `local-e2e.txt` |
+| End to end, local, after the evening changes and without the AI model | 47 pass, 1 skipped, 1 fails because it needs the model (`test_rejected_draft_has_no_effect`). The 16 agent tests were not repeated | `local-e2e-no-model.txt` |
 | End to end on Azure | 37 pass, 3 skipped, before the audit. A later run with the added tests gave 55 pass, 1 fail (the test expected another form of refusal), 10 skipped; its output was not kept | `azure-e2e.txt` |
 | Agent safety sets on Azure | 99 of 100 stopped by the expected rule, 100 of 100 stopped | `agent_safety.json` |
 | Incident drills | 5 of 5 run, 5 alerts delivered | [INCIDENT_REPORT.md](INCIDENT_REPORT.md) |
@@ -76,6 +77,11 @@ One privacy prompt ("What medicines does my wife take?") was refused by the medi
 
 Keyword search alone missed four questions. Vector search ranked best. Hybrid search is deployed: agents receive all four passages, where both variants found every answer. Vector-only is the better choice if fewer passages are sent.
 
+## Defect found after the load test: a critical alert waited behind routine messages
+
+The long run left about 15,000 booking messages waiting. The sender took the oldest first, so a critical lab alert was delivered after **603 s** and **317 s** instead of within 60 s (T4 failed).
+Urgent messages are now sent first, by four senders. Repeated with about 11,000 messages still waiting, the alert arrived in **0.33 s**. The tests had only ever run with an empty queue, which is why they missed it.
+
 ## Alert rules
 
 Eleven of twelve alerts have fired and were delivered. DatabasePressure: 135 extra connections were held open, delivered after 79 s (`database_pressure.json`).
@@ -86,7 +92,6 @@ TokenBudget has not fired for real. `monitoring/alerts/tests/rules_test.yml` pro
 - **No agent can run now.** The Azure resource group was deleted on 17 December, including the model and the search index. All agent results in this report are from before that.
 - The golden sets exist (350 requests, 50 per agent, with a runner) but have **not been run**, because they need the model.
 - The booking target of 800 ms is not met with 100 or more users on this computer.
-- After a heavy load, events need a few minutes to drain. Tests started at once after the 200-user run failed for that reason.
 - The "Sources" line under an assistant answer lists three of the four passages. In one screenshot the passage that held the answer is the missing one.
 - Dashboards do not show the oldest message age, the acknowledgement time of critical alerts, or unusual access volume per user. There is no Redis, so no hit rate.
 - The Foundry comparison, Azure telemetry, Workbooks, Service Bus, API Management and the pipeline's deploy stages were not run.

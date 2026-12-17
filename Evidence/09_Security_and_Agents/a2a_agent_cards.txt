@@ -1,0 +1,214 @@
+GET http://concierge-agent/.well-known/agent.json -> 200
+{
+ "capabilities": {
+  "streaming": false
+ },
+ "defaultInputModes": [
+  "application/json"
+ ],
+ "defaultOutputModes": [
+  "application/json"
+ ],
+ "description": "Books, reschedules and cancels appointments through conversation and answers hospital questions.",
+ "name": "concierge",
+ "skills": [
+  {
+   "description": "Find, book, move or cancel an appointment",
+   "id": "appointment",
+   "name": "appointment",
+   "tags": [
+    "L3 after patient confirmation"
+   ]
+  },
+  {
+   "description": "Answer a question about the hospital",
+   "id": "faq",
+   "name": "faq",
+   "tags": [
+    "L3 after patient confirmation"
+   ]
+  }
+ ],
+ "url": "http://concierge-agent:8000/",
+ "version": "1.0.0"
+}
+GET http://triage-agent/.well-known/agent.json -> 200
+{
+ "capabilities": {
+  "streaming": false
+ },
+ "defaultInputModes": [
+  "application/json"
+ ],
+ "defaultOutputModes": [
+  "application/json"
+ ],
+ "description": "Suggests an urgency level and department from symptoms and vitals. Never a diagnosis.",
+ "name": "triage",
+ "skills": [
+  {
+   "description": "Suggest urgency and department for a nurse to accept or change",
+   "id": "triage",
+   "name": "triage",
+   "tags": [
+    "L1 suggest"
+   ]
+  }
+ ],
+ "url": "http://triage-agent:8000/",
+ "version": "1.0.0"
+}
+GET http://clinical-docs-agent/.well-known/agent.json -> 200
+{
+ "capabilities": {
+  "streaming": false
+ },
+ "defaultInputModes": [
+  "application/json"
+ ],
+ "defaultOutputModes": [
+  "application/json"
+ ],
+ "description": "Drafts encounter and discharge summaries from recorded data, with a source for each statement.",
+ "name": "clinical_docs",
+ "skills": [
+  {
+   "description": "Draft an encounter summary",
+   "id": "encounter_summary",
+   "name": "encounter summary",
+   "tags": [
+    "L2 doctor approves"
+   ]
+  },
+  {
+   "description": "Draft a discharge summary",
+   "id": "discharge_summary",
+   "name": "discharge summary",
+   "tags": [
+    "L2 doctor approves"
+   ]
+  }
+ ],
+ "url": "http://clinical-docs-agent:8000/",
+ "version": "1.0.0"
+}
+GET http://lab-results-agent/.well-known/agent.json -> 200
+{
+ "capabilities": {
+  "streaming": false
+ },
+ "defaultInputModes": [
+  "application/json"
+ ],
+ "defaultOutputModes": [
+  "application/json"
+ ],
+ "description": "Alerts the ordering doctor to critical values and drafts a patient explanation for release.",
+ "name": "lab_results",
+ "skills": [
+  {
+   "description": "Send the critical-value alert to the ordering doctor",
+   "id": "critical_alert",
+   "name": "critical alert",
+   "tags": [
+    "L3 critical alert, L2 explanation"
+   ]
+  },
+  {
+   "description": "Draft a plain-language explanation for the doctor to release",
+   "id": "explain_result",
+   "name": "explain result",
+   "tags": [
+    "L3 critical alert, L2 explanation"
+   ]
+  }
+ ],
+ "url": "http://lab-results-agent:8000/",
+ "version": "1.0.0"
+}
+GET http://pharmacy-safety-agent/.well-known/agent.json -> 200
+{
+ "capabilities": {
+  "streaming": false
+ },
+ "defaultInputModes": [
+  "application/json"
+ ],
+ "defaultOutputModes": [
+  "application/json"
+ ],
+ "description": "Checks a prescription for interactions, allergies, dose range and stock. The pharmacist decides.",
+ "name": "pharmacy_safety",
+ "skills": [
+  {
+   "description": "List safety warnings for a prescription",
+   "id": "medication_check",
+   "name": "medication check",
+   "tags": [
+    "L1 suggest"
+   ]
+  }
+ ],
+ "url": "http://pharmacy-safety-agent:8000/",
+ "version": "1.0.0"
+}
+GET http://billing-insurance-agent/.well-known/agent.json -> 200
+{
+ "capabilities": {
+  "streaming": false
+ },
+ "defaultInputModes": [
+  "application/json"
+ ],
+ "defaultOutputModes": [
+  "application/json"
+ ],
+ "description": "Explains invoices in plain language and lists what an insurance claim still needs.",
+ "name": "billing_insurance",
+ "skills": [
+  {
+   "description": "Explain an invoice in plain language",
+   "id": "explain_bill",
+   "name": "explain bill",
+   "tags": [
+    "L2 officer approves submission"
+   ]
+  },
+  {
+   "description": "List missing claim documents and coding issues",
+   "id": "claim_precheck",
+   "name": "claim precheck",
+   "tags": [
+    "L2 officer approves submission"
+   ]
+  }
+ ],
+ "url": "http://billing-insurance-agent:8000/",
+ "version": "1.0.0"
+}
+GET http://operations-agent/.well-known/agent.json -> 200
+{
+ "capabilities": {
+  "streaming": false
+ },
+ "defaultInputModes": [
+  "application/json"
+ ],
+ "defaultOutputModes": [
+  "application/json"
+ ],
+ "description": "Writes the daily operations brief and surge warnings. Every figure comes from a query.",
+ "name": "operations",
+ "skills": [
+  {
+   "description": "Occupancy, waits, no-show risk and stock, with surge warnings",
+   "id": "operations_brief",
+   "name": "operations brief",
+   "tags": [
+    "L1 advisory"
+   ]
+  }
+ ],
+ "url": "http://operations-agent:8000/",
+ "version": "1.0.0"
+}

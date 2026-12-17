@@ -181,8 +181,9 @@ def test_malformed_event_is_dead_lettered_and_others_continue(api, new_patient):
     before = failed()
     publish_raw("bed-events", '{"event_type": "PatientAdmitted", "broken": true}')
     eventually(lambda: failed() == before + 1)
-    ok(api("nurse").post("/v1/admissions", json={"patient_id": new_patient["id"], "ward": "maternity"}), 201)
+    admission = ok(api("nurse").post("/v1/admissions", json={"patient_id": new_patient["id"], "ward": "maternity"}), 201)
     eventually(lambda: ok(api("billing").get("/v1/charges", params={"patient_id": new_patient["id"]}))["items"])
+    ok(api("nurse").post(f"/v1/admissions/{admission['id']}/discharge"))  # repeated runs must not fill the ward
 
 
 @local_only

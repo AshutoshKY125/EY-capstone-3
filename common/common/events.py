@@ -125,7 +125,8 @@ class EventConsumer:
             envelope = Envelope.model_validate_json(body).validated()
         except (ValidationError, ValueError):
             # No trace can be continued, because the message that would carry it is unreadable. This starts a new one.
-            with tracer.start_as_current_span("event.consume", attributes={"event_type": "unknown", "error_code": "VALIDATION_ERROR"}) as span:
+            unreadable = {"event_type": "unknown", "error_code": "VALIDATION_ERROR"}
+            with tracer.start_as_current_span("event.consume", attributes=unreadable) as span:
                 span.set_status(trace.Status(trace.StatusCode.ERROR))
                 self._dead_letter("unknown", "unparsed", "VALIDATION_ERROR", None)
             return "dead"

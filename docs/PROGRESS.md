@@ -48,3 +48,4 @@ A step is marked Done only after its test point has passed.
 - Added: golden sets and runner, alert rule tests, backlog, ownership table, dashboard panels for replicas, revision and failed calls, a trace per drill.
 - Azure templates now create their own model account, Log Analytics, Application Insights and one identity per agent. They compile; they have not been deployed.
 - All Grafana screenshots retaken with the Grafana header visible.
+- Defect found and fixed: after heavy load a critical lab alert waited up to 603 s behind booking messages. Urgent messages now go first (0.33 s with 11,000 waiting).
