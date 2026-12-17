@@ -1,2 +1,5 @@
-# union AppTraces,AppRequests,AppDependencies,AppExceptions | extend row = tostring(pack_all
-   1
+Privacy search in Azure telemetry, 2026-12-17T19:34:30Z, after the fix was deployed. A duplicate registration was repeated just before.
+# AppDependencies | where TimeGenerated > ago(15m) and AppRoleName == 'patient-service' and 
+   5 1
+# union AppTraces,AppRequests,AppDependencies,AppExceptions | where TimeGenerated > ago(15m)
+   70 0
