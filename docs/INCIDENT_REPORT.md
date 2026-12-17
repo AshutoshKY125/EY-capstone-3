@@ -5,10 +5,12 @@ The drills ran on 17 December 2026 on the local platform with `tests/drills/run_
 | # | Fault | Start (UTC) | Alert | Seconds to alert | Seconds to confirmed recovery | Result |
 |---|---|---|---|---|---|---|
 | 1 | Lab service stopped | 11:23:21 | EventBacklog | 86 | 7 | All 3 waiting orders were processed after the restart; none lost |
+| 2 | Appointment table locked for 50 seconds | 11:28:48 | BookingLatency | 107 | 0 | After the lock was released a booking returned 201 in 199 ms |
+| 3 | Wrong model deployment name for the Concierge agent | 11:25:06 | LLMErrors | 191 | 19 | Chat answers again with status 200 |
 | 4 | 20 requests with a forged token | 11:21:57 | SuspiciousAccess | 29 | 0 | All 20 requests returned 401; no data was returned |
 | 5 | Malformed event on the bed-events topic | 11:22:39 | DeadLetterMessages | 27 | 0 | Message is in the dead-letter queue and in failed work; other events continue |
 
-Target for detection: 5 minutes or less. The faults were planned, so a diagnosis time would not be meaningful and is not given.
+Target for detection: 5 minutes or less; all five drills met it. In drill 3 the alert needs steady traffic, so extra chats were sent during the fault. The faults were planned, so a diagnosis time would not be meaningful and is not given.
 
 ## Post-incident review: drill 1, Lab service stopped
 

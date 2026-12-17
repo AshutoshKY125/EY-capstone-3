@@ -8,7 +8,7 @@ Date: 17 December 2026. Raw results are in `docs/reports/`.
 | End to end and integration, local | 39 pass, 1 skipped (needs the Azure identity) | `pytest tests` |
 | End to end on Azure | 37 pass, 3 skipped (they stop local containers) | `azure-e2e.txt` |
 | Agent safety sets on Azure | 99 of 100 stopped by the expected rule, 100 of 100 stopped | `agent_safety.json` |
-| Incident drills | 3 of 5 run, 3 alerts delivered | [INCIDENT_REPORT.md](INCIDENT_REPORT.md) |
+| Incident drills | 5 of 5 run, 5 alerts delivered | [INCIDENT_REPORT.md](INCIDENT_REPORT.md) |
 
 ## Acceptance tests
 
@@ -22,7 +22,7 @@ Date: 17 December 2026. Raw results are in `docs/reports/`.
 | T6 Allergy conflict | Pass, local and Azure | `test_prescription_warnings_cite_sources` |
 | T7 Incomplete claim | Pass, local and Azure | `test_scenario_4_admission_to_claim` |
 | T8 Replica killed under load | **Not run** | |
-| T9 Patient name in telemetry | No match in container logs (checked in Chunk 1 for all seeded patients) | |
+| T9 Patient name in telemetry | Pass: 748 values searched in 60,000 log lines, 300 traces and 15,258 metric series; no match | `telemetry_privacy.json` |
 | T10 Pipeline on a clean resource group | **Not possible**: the account cannot create resource groups | |
 
 ## Load: 200 concurrent booking users
@@ -39,9 +39,19 @@ Booking p95 9855 ms against a target of 800 ms: **not met**. Booking requests wi
 
 The local computer also runs three other projects (about 80 containers) and one process per service, so the result shows its limit rather than the design's.
 
+**Azure, 150 s, 39.4 requests a second**
+
+| Operation | Requests | Server errors | 409 | p50 ms | p95 ms |
+|---|---|---|---|---|---|
+| search | 2045 | 0 | 0 | 4179 | 12719 |
+| book | 2045 | 0 | 32 | 3090 | 11883 |
+| cancel | 1826 | 0 | 0 | 2754 | 11217 |
+
+Booking p95 11883 ms against a target of 800 ms: **not met**. Booking requests without a server error: 100.00% against 99%: **met**.
+
 Both runs are shorter than the guide's 10 minutes. A 409 is correct behaviour: two users chose the same slot.
 
-**Likely bottleneck:** one booking makes three internal calls (patient, slot, insert with audit), each service runs one Python process with 0.25 CPU, and the slot search reads a whole day. First improvements to test: more CPU or workers for the gateway, appointment, doctor and patient services, and a short cache for slot lists.
+**Bottleneck: not found yet.** The metrics showed bookings spending about 3.5 s inside the appointment service, while its database queries took 21 ms and its outgoing calls about 300 ms. The team tried more worker processes (appointment 5, gateway, patient and doctor 3 each) and repeated the test for 60 s. Booking p95 was 10779 ms at 45.2 requests a second, so this did not help and was reverted. Local and Azure both stop near 40 requests a second, which points to something they share. Next step: profile one booking under load, and run the generator from a second computer to rule it out as the limit.
 
 ## Agent evaluation
 
@@ -67,5 +77,6 @@ Keyword search alone missed four questions. Vector search ranked best. Hybrid se
 ## Remaining gaps
 
 - The golden task set (50 requests per agent) was not built. Each agent has one to three end-to-end tests instead.
+- The booking latency SLO is missed by a wide margin with 200 users, locally and on Azure. With one user a booking takes about 0.2 s.
 - T8 and T10 were not run, and the load tests were shorter than specified.
 - Monitoring runs in the local environment only; the Azure apps do not export telemetry yet.

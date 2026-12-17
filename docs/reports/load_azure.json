@@ -1,0 +1,35 @@
+{
+  "target": "https://ashu-capstone3-gateway.purplehill-e2e4375e.eastus2.azurecontainerapps.io",
+  "users": 200,
+  "seconds": 150,
+  "operations": {
+    "search": {
+      "requests": 2045,
+      "failed": 0,
+      "conflicts_409": 0,
+      "limited_429": 0,
+      "p50_ms": 4179,
+      "p95_ms": 12719,
+      "max_ms": 29826
+    },
+    "book": {
+      "requests": 2045,
+      "failed": 0,
+      "conflicts_409": 32,
+      "limited_429": 0,
+      "p50_ms": 3090,
+      "p95_ms": 11883,
+      "max_ms": 27719
+    },
+    "cancel": {
+      "requests": 1826,
+      "failed": 0,
+      "conflicts_409": 0,
+      "limited_429": 0,
+      "p50_ms": 2754,
+      "p95_ms": 11217,
+      "max_ms": 28350
+    }
+  },
+  "requests_per_second": 39.4
+}

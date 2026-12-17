@@ -25,5 +25,23 @@
     "seconds_to_alert": 86,
     "seconds_fix_to_confirmed": 7,
     "confirmation": "All 3 waiting orders were processed after the restart; none lost"
+  },
+  {
+    "drill": 3,
+    "fault": "Wrong model deployment name for the Concierge agent",
+    "started_utc": "11:25:06",
+    "alert": "LLMErrors",
+    "seconds_to_alert": 191,
+    "seconds_fix_to_confirmed": 19,
+    "confirmation": "Chat answers again with status 200"
+  },
+  {
+    "drill": 2,
+    "fault": "Appointment table locked for 50 seconds",
+    "started_utc": "11:28:48",
+    "alert": "BookingLatency",
+    "seconds_to_alert": 107,
+    "seconds_fix_to_confirmed": 0,
+    "confirmation": "After the lock was released a booking returned 201 in 199 ms"
   }
 ]

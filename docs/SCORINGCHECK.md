@@ -93,7 +93,7 @@ Extracted from guide sections 1.7, 2, 7, 10 and 12. Tick an item only when it is
 - [x] 2 Walk-in, consultation, lab, prescription
 - [x] 3 Critical lab value escalation
 - [x] 4 Admission, discharge, billing
-- [ ] 5 Surge and incident
+- [x] 5 Surge and incident (surge brief, load and drills run separately)
 
 ## Submission checklist (G 12.1)
 - [ ] Source repository, README files, Appendix A layout
