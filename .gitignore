@@ -9,6 +9,4 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.log
-CLAUDE.md
-.claude/
 .drill.yml
