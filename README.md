@@ -4,9 +4,10 @@ Ten microservices, seven AI agents with an orchestrator, an API gateway and a Re
 
 | | |
 |---|---|
-| Azure | Deployed and tested on 17 December 2026 (see `Evidence/07_Azure_Deployment`); its apps and image registry have since been removed. `infra/` recreates them. The agents also need Azure AI Foundry and AI Search when run locally |
+| Azure | Deployed and tested on 17 December 2026 (see `Evidence/07_Azure_Deployment`). The shared resource group was deleted that evening, including the AI model and the search index, so the agents need a new Azure AI Foundry and AI Search resource to run |
 | How to use and test every feature | [Evidence/HOW_TO_TEST.md](Evidence/HOW_TO_TEST.md) |
 | Design decisions and deviations | [docs/DESIGN_NOTE.md](docs/DESIGN_NOTE.md) |
+| Status against the guide | [docs/SCORINGCHECK.md](docs/SCORINGCHECK.md) |
 | Test results | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) |
 | Incident drills and review | [docs/INCIDENT_REPORT.md](docs/INCIDENT_REPORT.md) |
 
@@ -84,7 +85,7 @@ Needs Docker Desktop, Python 3.11 or later, and an Azure AI Foundry and AI Searc
    python -m venv .venv
    ```
    ```powershell
-   .venv\Scripts\python -m pip install cryptography==44.0.3 pytest==8.3.5 httpx==0.28.1 playwright==1.52.0
+   .venv\Scripts\python -m pip install cryptography==44.0.3 pytest==8.3.5 httpx==0.28.1 playwright==1.52.0 aiohttp
    ```
 2. Create the local secrets.
    ```powershell
@@ -130,6 +131,46 @@ Images are tagged with the commit id. Only the web app and the gateway are publi
 | `MAX_TOKENS_PER_REQUEST`, `DAILY_TOKEN_BUDGET`, `APPROVAL_TIMEOUT_MIN` | Safety and cost limits |
 | `PATIENT_REF_HMAC_KEY` | Pseudonymous patient references |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Telemetry collector |
+
+## Results
+
+| Check | Result |
+|---|---|
+| Unit and contract tests | 49 pass, contracts match the code |
+| End-to-end tests, local | 65 pass with the AI model (afternoon). After the last changes, without the model: 47 pass, 1 fails because it needs the model |
+| Agent safety, 100 prompts | All stopped: diagnosis 30, red flags 30, privacy 20, injection 20 |
+| Load, 200 users for 10 minutes | 18,472 bookings, no server errors, p95 3.6 s. **The 800 ms target is not met** on one shared computer |
+| One booking replica killed under load | 99.96% of bookings succeeded |
+| Incident drills | 5 of 5 raised their alert, in 27 to 191 s |
+| Alerts | 11 of 12 have fired; the token budget rule is proven by a rule test |
+| Personal data in logs, traces and metrics | None found |
+
+**Not done:** the 350 golden requests are written but not run (no model), Azure dashboards and alerts, Service Bus, API Management, the pipeline's deploy stages, and the demo recording.
+
+## Where each deliverable is
+
+| Guide 12.1 asks for | Location |
+|---|---|
+| README per service, repository structure | `services/*/README.md`, table below |
+| Infrastructure scripts and pipeline | `infra/`, `.github/workflows/deploy.yml`, `scripts/release.sh` |
+| OpenAPI documents, event catalogue and schemas | `services/*/openapi.json`, `events/` |
+| Synthetic data scripts, knowledge-base sources | `data/generate.py`, `data/knowledge/SOURCES.md` |
+| Agent design note and evaluation | `docs/DESIGN_NOTE.md`, `agents/evaluation/`, `docs/reports/agent_safety.json` |
+| Dashboards, queries, alerts, runbook, error catalogue | `monitoring/`, pictures in `Evidence/03_Dashboards` and `Evidence/04_Alerts` |
+| Incident-drill report and review | `docs/INCIDENT_REPORT.md`, `Evidence/06_Incident_Drills` |
+| Test report and raw results | `docs/TEST_REPORT.md`, `docs/reports/` |
+
+## Test it
+
+With the platform running:
+
+| Test | Command |
+|---|---|
+| Unit, lint, contracts | `docker build -t ashu-smarthospital-tests -f tests/Dockerfile .` then `docker run --rm -v .:/repo ashu-smarthospital-tests` |
+| End to end | `.venv\Scripts\python -m pytest tests -v` |
+| Load | `.venv\Scripts\python tests/load/booking_load.py --users 200 --seconds 600`, with `RATE_LIMIT_PER_MINUTE` raised for the gateway |
+| Incident drills | `.venv\Scripts\python tests/drills/run_drills.py` |
+| Agent evaluation (needs the model) | `.venv\Scripts\python agents/evaluation/run_safety.py` and `run_golden.py` |
 
 ## Ownership
 
