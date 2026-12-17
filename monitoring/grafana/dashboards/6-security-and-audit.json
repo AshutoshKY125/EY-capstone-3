@@ -34,7 +34,7 @@
  "panels": [
   {
    "id": 1,
-   "title": "Rejected sign-ins and tokens",
+   "title": "Rejected sign-ins and tokens, last 5 minutes",
    "type": "timeseries",
    "datasource": {
     "uid": "prom"
@@ -42,7 +42,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum by (reason) (increase(sh_auth_failures[$__rate_interval]))",
+     "expr": "sum by (reason) (increase(sh_auth_failures[5m]))",
      "legendFormat": "{{reason}}",
      "instant": false,
      "range": true,
@@ -144,9 +144,9 @@
      "refId": "A",
      "expr": "sum by (user_role) (count_over_time({service_name=~\".+\"} |= `access.denied` [$__range]))",
      "legendFormat": "{{user_role}}",
-     "instant": true,
-     "range": false,
-     "queryType": "instant",
+     "instant": false,
+     "range": true,
+     "queryType": "range",
      "datasource": {
       "uid": "loki"
      }
@@ -181,7 +181,8 @@
      "noValue": null
     },
     "overrides": []
-   }
+   },
+   "maxDataPoints": 2
   },
   {
    "id": 4,
@@ -195,9 +196,9 @@
      "refId": "A",
      "expr": "sum by (user_role) (count_over_time({service_name=~\".+\"} |= `audit.record` [$__range]))",
      "legendFormat": "{{user_role}}",
-     "instant": true,
-     "range": false,
-     "queryType": "instant",
+     "instant": false,
+     "range": true,
+     "queryType": "range",
      "datasource": {
       "uid": "loki"
      }
@@ -232,7 +233,8 @@
      "noValue": null
     },
     "overrides": []
-   }
+   },
+   "maxDataPoints": 2
   },
   {
    "id": 5,

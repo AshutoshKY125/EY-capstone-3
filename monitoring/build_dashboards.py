@@ -75,7 +75,7 @@ BOARDS = {
         ("RAG results", "stat", "short", [(inc("sh_rag_queries", "result"), "{{result}}")], 4),
     ],
     "6 Security and Audit": [
-        ("Rejected sign-ins and tokens", "timeseries", "short", [("sum by (reason) (increase(sh_auth_failures[$__rate_interval]))", "{{reason}}")], 12),
+        ("Rejected sign-ins and tokens, last 5 minutes", "timeseries", "short", [("sum by (reason) (increase(sh_auth_failures[5m]))", "{{reason}}")], 12),
         ("Forbidden (403) by service", "bargauge", "short", [(inc("sh_auth_failures", "service", 'reason="forbidden"'), "{{service}}")], 12),
         ("Denied access by role", "bargauge", "short", [("LOKI:sum by (user_role) (count_over_time({service_name=~\".+\"} |= `access.denied` [$__range]))", "{{user_role}}")], 8),
         ("Restricted data access by role", "bargauge", "short", [("LOKI:sum by (user_role) (count_over_time({service_name=~\".+\"} |= `audit.record` [$__range]))", "{{user_role}}")], 8),
@@ -95,7 +95,8 @@ def build(title: str, panels: list) -> dict:
         targets = []
         for i, (expr, legend) in enumerate(queries):
             loki = expr.startswith("LOKI:")
-            instant = kind in ("stat", "bargauge", "piechart")
+            # Loki returns an instant answer as one table, which a bar gauge would reduce to a single bar.
+            instant = kind in ("stat", "bargauge", "piechart") and not (loki and kind == "bargauge")
             targets.append({"refId": chr(65 + i), "expr": expr.removeprefix("LOKI:"), "legendFormat": legend or "__auto", "instant": instant,
                             "range": not instant, "queryType": "instant" if instant and loki else "range" if loki else None,
                             "datasource": {"uid": "loki" if loki else "prom"}})
@@ -110,7 +111,9 @@ def build(title: str, panels: list) -> dict:
         out.append({"id": number, "title": name, "type": kind, "datasource": source, "targets": targets, "options": options,
                     "gridPos": {"x": x, "y": y, "w": width, "h": height if kind != "stat" or width < 24 else 4},
                     "fieldConfig": {"defaults": {"unit": unit, "color": {"mode": "palette-classic" if kind != "stat" else "fixed", "fixedColor": "#b08968"},
-                                                 "noValue": "0" if kind == "stat" else None}, "overrides": []}})
+                                                 "noValue": ("No data" if unit == "percentunit" else "0") if kind == "stat" else None}, "overrides": []}})
+        if kind == "bargauge" and source["uid"] == "loki":
+            out[-1]["maxDataPoints"] = 2
         x += width
     variable = {"name": "service", "type": "query", "datasource": {"uid": "prom"}, "includeAll": True, "multi": True, "allValue": ".*",
                 "query": "label_values(http_server_duration_count, service_name)", "refresh": 2, "current": {"text": "All", "value": "$__all"}}

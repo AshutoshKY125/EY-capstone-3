@@ -15,32 +15,66 @@ BOARDS = {1: "Platform_and_Service_Health", 2: "API_and_Dependency_Performance",
           4: "Messaging_and_Workflow", 5: "Agents_and_LLM", 6: "Security_and_Audit"}
 
 
+WIDTH, HEIGHT = 1440, 900  # one laptop screen; longer pages become several pictures
+STEP = 780  # leaves a small overlap between two parts
+
+
 class Camera:
     def __init__(self):
         self.play = sync_playwright().start()
         self.browser = self.play.chromium.launch(channel="chrome")
 
-    def page(self, height=900):
-        return self.browser.new_context(viewport={"width": 1440, "height": height}, color_scheme="light").new_page()
+    def page(self):
+        return self.browser.new_context(viewport={"width": WIDTH, "height": HEIGHT}, color_scheme="light").new_page()
 
-    def url(self, url: str, name: str, wait: float = 5, height: int = 900):
-        page = self.page(height)
-        page.goto(url, wait_until="load")
-        time.sleep(wait)
-        self.save(page, name)
-        page.context.close()
-
-    def save(self, page, name: str, full=False):
+    def shoot(self, page, name: str) -> None:
         path = OUT / f"{name}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
-        page.screenshot(path=str(path), full_page=full)
-        print("saved", path.relative_to(ROOT), flush=True)
+        page.screenshot(path=str(path))
+        print("saved", name, flush=True)
 
-    def dashboard(self, number: int, folder: str = "03_Dashboards", span: str = "now-30m"):
-        self.url(f"{GRAFANA}/d/sh-{number}?kiosk&from={span}&to=now", f"{folder}/Dashboard_{number}_{BOARDS[number]}", 7, 1500)
+    def save(self, page, name: str, sections: tuple[str, ...] = (), most: int = 3) -> None:
+        """The screen as it is; with sections, also one picture per card heading; otherwise by scrolling."""
+        height = page.evaluate("document.documentElement.scrollHeight")
+        if height <= HEIGHT + 60:
+            return self.shoot(page, name)
+        page.evaluate("window.scrollTo(0, 0)")
+        time.sleep(0.3)
+        self.shoot(page, f"{name}_Part_1")
+        for n in range(2, (len(sections) if sections else min(most, 1 + -(-(height - HEIGHT) // STEP)) - 1) + 2):
+            if sections:
+                page.evaluate("t => { const h = [...document.querySelectorAll('h2')].find(e => e.textContent === t);"
+                              " window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 40); }", sections[n - 2])
+            else:
+                page.evaluate(f"window.scrollTo(0, {STEP * (n - 1)})")
+            time.sleep(0.4)
+            self.shoot(page, f"{name}_Part_{n}")
+
+    def wheel(self, page, name: str, parts: int, wait: float = 4) -> None:
+        """For pages that scroll inside a frame, such as Grafana."""
+        for n in range(1, parts + 1):
+            self.shoot(page, f"{name}_Part_{n}" if parts > 1 else name)
+            page.mouse.move(WIDTH * 0.75, HEIGHT * 0.7)
+            page.mouse.wheel(0, STEP)
+            time.sleep(wait)
+
+    def url(self, url: str, name: str, wait: float = 5, parts: int = 1):
+        page = self.page()
+        page.goto(url, wait_until="load")
+        time.sleep(wait)
+        self.wheel(page, name, parts, 3)
+        page.context.close()
+
+    def dashboard(self, number: int, name: str = "", start: str = "now-30m", end: str = "now"):
+        import json
+        board = next((ROOT / "monitoring/grafana/dashboards").glob(f"{number}-*.json"))
+        rows = max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in json.loads(board.read_text("utf-8"))["panels"])
+        parts = -(-(rows * 38 + 60 - HEIGHT) // STEP) + 1
+        self.url(f"{GRAFANA}/d/sh-{number}?kiosk&from={start}&to={end}",
+                 name or f"03_Dashboards/Dashboard_{number}_{BOARDS[number]}", 7, parts)
 
     def login(self, user: str):
-        page = self.page(1000)
+        page = self.page()
         page.goto(WEB)
         page.fill("#username", user)
         page.fill("#password", _password())
@@ -86,7 +120,7 @@ def part_1(cam: Camera) -> None:
 def part_2(cam: Camera) -> None:
     p = cam.login("reception")
     menu(p, "Patients")
-    cam.save(p, "02_Scenarios/Scenario_2a_Register_Patient", True)
+    cam.save(p, "02_Scenarios/Scenario_2a_Register_Patient")
 
 
 def part_3(cam: Camera) -> None:
@@ -94,20 +128,20 @@ def part_3(cam: Camera) -> None:
     menu(p, "Approvals")
     cam.save(p, "01_Application/06_Nurse_Emergency_Task")
     menu(p, "Beds and admissions")
-    cam.save(p, "02_Scenarios/Scenario_4a_Beds_And_Admissions", True)
+    cam.save(p, "02_Scenarios/Scenario_4a_Beds_And_Admissions")
 
 
 def part_4(cam: Camera) -> None:
     p = cam.login("doctor1")
     p.click("tbody tr >> nth=0")
     time.sleep(4)
-    cam.save(p, "02_Scenarios/Scenario_2b_Consultation", True)
+    cam.save(p, "02_Scenarios/Scenario_2b_Consultation", ("Lab tests", "Prescriptions"))
     menu(p, "Critical results")
     cam.save(p, "02_Scenarios/Scenario_3a_Critical_Results")
     menu(p, "Approvals")
     p.select_option('select[aria-label="Status"]', "approved")
     time.sleep(2)
-    cam.save(p, "02_Scenarios/Scenario_3b_Approved_Agent_Drafts", True)
+    cam.save(p, "02_Scenarios/Scenario_3b_Approved_Agent_Drafts")
 
 
 def part_5(cam: Camera) -> None:
@@ -116,7 +150,7 @@ def part_5(cam: Camera) -> None:
     time.sleep(2)
     p.click("tbody tr >> nth=0")
     time.sleep(4)
-    cam.save(p, "02_Scenarios/Scenario_2c_Pharmacy_Safety_Warnings", True)
+    cam.save(p, "02_Scenarios/Scenario_2c_Pharmacy_Safety_Warnings")
 
 
 def part_6(cam: Camera) -> None:
@@ -125,16 +159,16 @@ def part_6(cam: Camera) -> None:
     time.sleep(2)
     p.click('button:has-text("Explain this bill")')
     p.wait_for_selector("text=AI-generated. Check", timeout=40000)
-    cam.save(p, "02_Scenarios/Scenario_4b_Invoice_And_Bill_Explanation", True)
+    cam.save(p, "02_Scenarios/Scenario_4b_Invoice_And_Bill_Explanation")
 
 
 def part_7(cam: Camera) -> None:
     p = cam.login("admin")
     p.click('button:has-text("Write brief")')
     p.wait_for_selector("text=AI-generated. Check", timeout=40000)
-    cam.save(p, "02_Scenarios/Scenario_5a_Operations_Brief", True)
+    cam.save(p, "02_Scenarios/Scenario_5a_Operations_Brief")
     menu(p, "Platform", 4)
-    cam.save(p, "01_Application/07_Platform_Status_And_Failed_Work", True)
+    cam.save(p, "01_Application/07_Platform_Status_And_Failed_Work", ("Recent agent runs", "Failed work"))
     menu(p, "Audit trail", 3)
     cam.save(p, "01_Application/08_Audit_Trail")
 
@@ -150,8 +184,8 @@ def application(cam: Camera) -> None:
 def monitoring(cam: Camera) -> None:
     for number in BOARDS:
         cam.dashboard(number)
-    cam.url(f"{PROM}/alerts", "04_Alerts/Alert_Rules", 4, 1400)
-    cam.url(f"{SINK}/", "04_Alerts/On_Call_Channel_Received_Alerts", 1, 1200)
+    cam.url(f"{PROM}/alerts", "04_Alerts/Alert_Rules", 4, 2)
+    cam.url(f"{SINK}/", "04_Alerts/On_Call_Channel_Received_Alerts", 1)
 
 
 def trace(cam: Camera, name: str, query: str) -> None:
@@ -166,7 +200,7 @@ def trace(cam: Camera, name: str, query: str) -> None:
         return
     best = max(traces, key=lambda t: sum(s.get("spanCount", 0) for s in (t.get("serviceStats") or {}).values()))
     pane = '{"a":{"datasource":"tempo","queries":[{"refId":"A","datasource":{"type":"tempo","uid":"tempo"},"queryType":"traceql","query":"%s"}],"range":{"from":"now-1h","to":"now"}}}' % best["traceID"]
-    cam.url(f"{GRAFANA}/explore?schemaVersion=1&panes={urllib.parse.quote(pane)}", name, 7, 1500)
+    cam.url(f"{GRAFANA}/explore?schemaVersion=1&panes={urllib.parse.quote(pane)}", name, 7, 2)
 
 
 if __name__ == "__main__":

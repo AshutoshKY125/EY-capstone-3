@@ -43,6 +43,7 @@ class State(TypedDict):
 
 
 def surge_warnings(data: dict) -> list[str]:
+    data = {k: v for k, v in data.items() if isinstance(v, list)}
     found = [f"{w['name']} is at {w['occupancy_percent']} percent occupancy" for w in data.get("occupancy") or []
              if w["occupancy_percent"] >= OCCUPANCY_LIMIT]
     for w in data.get("waiting") or []:
@@ -62,10 +63,16 @@ def as_percent(rows: list[dict]) -> list[dict]:
     return [{names.get(k, k): round(v * 100) if k in names else v for k, v in r.items()} for r in rows]
 
 
+NOTHING = {"occupancy": "No wards are set up", "waiting": "No visits in the last 24 hours",
+           "stock": "No medicine is below its reorder level", "appointments": "No appointments in the period"}
+
+
 def fetch(key: str):
     def node(_: State) -> dict:
         try:
-            return {"data": {key: as_percent(use_tool(NAME, QUERIES[key]))}}
+            rows = as_percent(use_tool(NAME, QUERIES[key]))
+            # An empty answer means "nothing to report", which is not the same as missing data.
+            return {"data": {key: rows or NOTHING[key]}}
         except AppError:
             return {"data": {key: None}}  # one failed query does not stop the brief
     return node

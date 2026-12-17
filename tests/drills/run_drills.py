@@ -44,7 +44,7 @@ def drill(number, fault, names, inject, recover, board, confirm):
     print(f"drill {number}: {fault}", flush=True)
     inject()
     alert, detect = wait_alert(names, started)
-    cam.url(f"{PROM}/alerts?state=firing", f"06_Incident_Drills/Drill_{number}_Alert", 3, 1000)
+    cam.url(f"{PROM}/alerts?state=firing", f"06_Incident_Drills/Drill_{number}_Alert", 3)
     cam.dashboard(board, f"06_Incident_Drills/Drill_{number}_Dashboard", "now-15m")
     fixed = time.time()
     recover()

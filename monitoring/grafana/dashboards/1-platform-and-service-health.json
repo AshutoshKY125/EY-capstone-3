@@ -76,7 +76,7 @@
       "mode": "fixed",
       "fixedColor": "#b08968"
      },
-     "noValue": "0"
+     "noValue": "No data"
     },
     "overrides": []
    }
@@ -125,7 +125,7 @@
       "mode": "fixed",
       "fixedColor": "#b08968"
      },
-     "noValue": "0"
+     "noValue": "No data"
     },
     "overrides": []
    }
@@ -174,7 +174,7 @@
       "mode": "fixed",
       "fixedColor": "#b08968"
      },
-     "noValue": "0"
+     "noValue": "No data"
     },
     "overrides": []
    }
