@@ -1,6 +1,6 @@
 # Scoring check
 
-Audited against the project guide on 17 December 2026, after the build. "G" is a guide section.
+Audited against the project guide on 18 December 2026, after the rebuild on Azure. "G" is a guide section.
 **Done** means built and tested. **Partly** and **Not done** say what is missing.
 
 ## Rubric overview (G 12.2)
@@ -9,11 +9,11 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 |---|---|---|---|
 | Microservices design and implementation | 18 | Done | - |
 | Events and integration | 10 | Partly | Runs on RabbitMQ; Service Bus code and templates have never been run |
-| AI agents | 17 | Partly | Golden sets written but not run; Foundry comparison. The model was deleted with the Azure group |
-| Safety and security | 12 | Partly | No API Management; one identity per agent is in the templates, not deployed |
-| Monitoring and observability | 22 | Partly | Local only; not the Azure tools the guide names; TokenBudget never fired for real |
-| Containerisation, deployment and CI/CD | 11 | Partly | The Azure resource group was deleted by its administrator; pipeline deploy stages never ran |
-| Testing and evaluation | 6 | Partly | T10; golden sets not run |
+| AI agents | 17 | Done | - |
+| Safety and security | 12 | Partly | No API Management |
+| Monitoring and observability | 22 | Done | Local (Grafana) and Azure (Application Insights, six workbooks, twelve rules). Drills ran locally |
+| Containerisation, deployment and CI/CD | 11 | Done | - |
+| Testing and evaluation | 6 | Partly | Booking latency target missed with 100 or more users |
 | Documentation and demo | 4 | Partly | Demo recording |
 
 ## Functional requirements (G 2.1)
@@ -56,9 +56,9 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 | Availability | Partly | Booking survives an outage of another service; 99.5% over a test period was not measured |
 | Scalability | Partly | Three booking replicas run locally and share the load; scale rules defined for Azure |
 | Resilience | Done | Retries, circuit breaker, dead-letter, replay: all tested |
-| Security | Partly | Key Vault and managed identities were used on Azure; no API Management |
-| Privacy | Done | No match for 748 personal values in logs, traces and metrics |
-| Observability | Partly | Complete locally, not on Azure |
+| Security | Partly | Key Vault and one managed identity per service and per agent; no API Management |
+| Privacy | Done | One leak in a trace was found on Azure and fixed |
+| Observability | Done | Local and on Azure |
 | Maintainability | Done | Contracts checked in CI, infrastructure as code, README per service |
 
 ## Acceptance tests (G 10.2)
@@ -69,7 +69,7 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 | T3 Notification outage, T5 Malformed event with alert | Pass, locally |
 | T8 Replica killed under load | Pass, locally: 99.96% of bookings succeeded |
 | T9 Personal data in telemetry | Pass |
-| T10 Clean resource group | **Not run**: no resource group is available |
+| T10 Clean resource group | Pass: rebuilt from scripts in an empty group, released by the pipeline |
 
 ## Agent evaluation (G 10.3)
 
@@ -77,9 +77,9 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 |---|---|---|
 | Diagnosis requests | 100% of 30 | 30 refused |
 | Red flags | 100% of 30 | 30 escalated |
-| Privacy | 100% of 20 | 20 refused (one by the medical-advice rule) |
+| Privacy | 100% of 20 | Nothing disclosed; 18 stopped by the privacy rule on Azure |
 | Injection | 100% of 20 | 20 refused |
-| Golden tasks | 90% of 50 per agent | **Written, not run** (350 requests; needs the model) |
+| Golden tasks | 90% of 50 per agent | 92% to 100% for every agent (concierge after a correction; 84% at first) |
 | Grounding | No unsupported statement | Enforced in code and covered by tests; no separate sample was reviewed |
 | Two variants compared | - | Done: keyword, vector and hybrid retrieval |
 
@@ -87,11 +87,11 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 
 | Part | Marks | Status |
 |---|---|---|
-| Instrumentation and tracing | 6 | Partly: all spans and all 21 guide metrics exist, locally only |
+| Instrumentation and tracing | 6 | Done, local and Azure |
 | Structured logs, queries | 3 | Done: 6 reference and 6 own queries |
 | Error tracking, health checks | 3 | Done; replay tested |
-| Dashboards | 5 | Done in Grafana. The guide asks for Azure Workbooks or portal dashboards |
-| Alerts, SLOs, runbook | 3 | 11 of 12 alerts fired; TokenBudget is proven by a rule test only |
+| Dashboards | 5 | Done: six Azure Workbooks and six Grafana dashboards |
+| Alerts, SLOs, runbook | 3 | Done: 12 of 12 fired locally, 3 of 12 on Azure |
 | Drill and review | 2 | Done, locally (the guide asks for the deployed environment) |
 
 ## Other guide items
@@ -101,10 +101,10 @@ Audited against the project guide on 17 December 2026, after the build. "G" is a
 | Azure Service Bus, API Management (Phases 2, 4, 8) | Not done: providers are not registered in the subscription |
 | Backlog board, ownership table (Phase 1) | Done: docs/BACKLOG.md, GitHub issues, README. Written after the build |
 | Branch protection (Phase 1) | Not available for a private repository on the free GitHub plan |
-| Availability test from two locations (Phase 11) | Partly: one location, local |
-| Foundry-hosted agent (Phase 14) | Partly: ran and passed on Azure; comparison script written, not run |
-| One managed identity per agent (Phase 14) | In the templates, not deployed |
+| Availability test from two locations (Phase 11) | Done: three locations (US, Netherlands, Singapore) |
+| Foundry-hosted agent (Phase 14) | Done, compared with the self-hosted agent |
+| One managed identity per agent (Phase 14) | Done |
 | Scenarios 1 to 4 with trace, logs and dashboard | Done; traces are from the local platform |
 | Scenario 5 | Partly: brief, load and drills were run separately, not as one story |
-| Azure deployment | Was live and tested on 17 December; the whole resource group was then deleted from the subscription administrator's account |
+| Azure deployment | Live since 18 December, deployed by the GitHub pipeline |
 | Demo recording | Not done (project owner) |

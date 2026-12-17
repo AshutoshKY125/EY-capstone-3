@@ -19,11 +19,11 @@ A step is marked Done only after its test point has passed.
 | 2.3 | Seven agents | Done | 16 agent tests with the real model |
 | 2.4 | Orchestrator, A2A, approvals, Foundry agent | Done | Approval pause and resume; Foundry agent tested on Azure |
 | 2.5 | Chat and approvals UI | Done | Screenshots in Evidence |
-| 2.6 | Azure deployment and CI/CD | In progress | Deployed by script and tested; pipeline deploy stages never ran |
-| 2.7 | Monitoring instrumentation (Grafana stack) | In progress | Complete locally; Azure apps did not export telemetry |
+| 2.6 | Azure deployment and CI/CD | Done | Pipeline run: test, scan, build, migrate, deploy, smoke test |
+| 2.7 | Monitoring instrumentation (Grafana stack) | Done | Telemetry of every app in Application Insights |
 | 3.1 | Dashboards and queries | Done | Six dashboards, every query checked |
 | 3.2 | Alerts, SLOs, runbook, drills | Done | 11 of 12 alerts fired, five drills |
-| 3.3 | Test and evaluation report | In progress | Load, T8 done; golden sets written, not run (no model) |
+| 3.3 | Test and evaluation report | Done | Golden sets, load test, T8 and T10 done |
 | 3.4 | Documentation | Done | README, design note, HOW_TO_TEST |
 | 3.5 | Evidence, zip, GitHub | Done | Evidence, zip, GitHub |
 
@@ -49,3 +49,7 @@ A step is marked Done only after its test point has passed.
 - Azure templates now create their own model account, Log Analytics, Application Insights and one identity per agent. They compile; they have not been deployed.
 - All Grafana screenshots retaken with the Grafana header visible.
 - Defect found and fixed: after heavy load a critical lab alert waited up to 603 s behind booking messages. Urgent messages now go first (0.33 s with 11,000 waiting).
+- 2026-12-17, 22:50 IST: the resource group was empty and available again. Everything was rebuilt from the scripts with its own model account, Log Analytics, Application Insights and an identity per agent.
+- 2026-12-18: first complete pipeline run. Its image scan stopped the release until nginx, PyJWT and langchain-core were upgraded.
+- Golden sets run (92% to 100%), hosting comparison done, six workbooks, twelve alert rules and availability tests from three locations on Azure.
+- Privacy defect found on Azure and fixed: a database error message put patient details into a trace. Error texts no longer leave the services.

@@ -1,0 +1,13 @@
+agents: 9e66fad2c9e7 c92169e99930 
+appointment: 9e66fad2c9e7 c92169e99930 
+bed-ward: 9e66fad2c9e7 c92169e99930 
+billing: 9e66fad2c9e7 c92169e99930 
+doctor-staff: 9e66fad2c9e7 c92169e99930 
+emr: 9e66fad2c9e7 c92169e99930 
+gateway: 9e66fad2c9e7 c92169e99930 
+identity: 9e66fad2c9e7 c92169e99930 
+lab: 9e66fad2c9e7 c92169e99930 
+notification: 9e66fad2c9e7 c92169e99930 
+patient: 9e66fad2c9e7 c92169e99930 
+pharmacy: 9e66fad2c9e7 c92169e99930 
+web: 9e66fad2c9e7 c92169e99930 

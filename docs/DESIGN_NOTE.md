@@ -39,10 +39,10 @@ No regulatory compliance is claimed. Retention: telemetry 30 days; clinical and 
 
 | Decision | Reason |
 |---|---|
-| Grafana, Prometheus, Loki and Tempo instead of Application Insights and Workbooks | Project owner's choice. Telemetry uses OpenTelemetry, so an Azure exporter can be added by configuration |
+| Grafana, Prometheus, Loki and Tempo locally, Application Insights and Workbooks on Azure | The services send OpenTelemetry to a collector; only the collector's destination differs. The drills were run on the local platform |
 | RabbitMQ on Azure instead of Service Bus | The subscription has not registered `Microsoft.ServiceBus`. The Service Bus transport and templates are written but have not been run |
 | No API Management in front of the gateway | `Microsoft.ApiManagement` is not registered. The gateway itself checks tokens, rate, size and correlation id |
 | One image for all agents | Same dependencies; each still runs as its own app with its own A2A card |
 
 ## Improvements
-Run the monitoring stack on Azure, add private endpoints for data services, and move to Service Bus for durable messages.
+Add private endpoints for data services, and move to Service Bus for durable messages.

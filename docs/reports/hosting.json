@@ -1,0 +1,22 @@
+{
+  "self": {
+    "runs": 8,
+    "succeeded": 8,
+    "correct_total": 8,
+    "median_s": 1.4,
+    "slowest_s": 8.5,
+    "tokens_in": 392,
+    "tokens_out": 78,
+    "usd_per_1000": 1.41
+  },
+  "foundry": {
+    "runs": 8,
+    "succeeded": 8,
+    "correct_total": 8,
+    "median_s": 5.8,
+    "slowest_s": 10.5,
+    "tokens_in": 849,
+    "tokens_out": 63,
+    "usd_per_1000": 2.2
+  }
+}

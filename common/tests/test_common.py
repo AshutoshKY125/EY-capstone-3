@@ -93,3 +93,23 @@ def test_calls_retry_reads_but_not_writes(monkeypatch):
 def test_only_clinicians_write_clinical_records():
     assert {r for r, p in MATRIX.items() if "W" in p.get("emr", "")} == {"doctor"}
     assert "emr" not in MATRIX["sre"] and "patient" not in MATRIX["sre"]
+
+
+def test_error_texts_never_leave_in_a_trace():
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+    from common.telemetry import WithoutErrorTexts
+
+    memory, provider = InMemorySpanExporter(), TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(WithoutErrorTexts(memory)))
+    try:
+        with provider.get_tracer("t").start_as_current_span("INSERT patient"):
+            raise ValueError("Key (name, phone)=(asha verma, +919900000000) already exists")
+    except ValueError:
+        pass
+    span = memory.get_finished_spans()[0]
+    assert span.status.status_code.name == "ERROR"
+    assert "verma" not in span.to_json() and "9900000000" not in span.to_json()
+    assert span.events[0].attributes["exception.type"] == "ValueError"

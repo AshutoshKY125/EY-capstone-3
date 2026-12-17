@@ -1,0 +1,2 @@
+# union AppTraces,AppRequests,AppDependencies,AppExceptions | extend row = tostring(pack_all
+   1

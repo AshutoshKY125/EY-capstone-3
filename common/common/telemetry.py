@@ -3,6 +3,7 @@ import os
 import socket
 
 from opentelemetry import metrics, propagate, trace
+from opentelemetry.sdk.trace.export import SpanExporter
 
 from .config import get_settings
 
@@ -72,6 +73,28 @@ def setup_telemetry(app=None, engine=None) -> None:
         SQLAlchemyInstrumentor().instrument(engine=engine)
 
 
+class WithoutErrorTexts(SpanExporter):
+    """Removes error messages from spans. PostgreSQL, for example, repeats the name, birth date and phone number
+    of a patient in the message about a duplicate. The status, error type and code stay."""
+
+    def __init__(self, exporter: SpanExporter):
+        self.exporter = exporter
+
+    def export(self, spans):
+        for span in spans:
+            span._status = trace.Status(span.status.status_code)
+            for event in span.events:
+                event._attributes = {k: v for k, v in (event.attributes or {}).items()
+                                     if k not in ("exception.message", "exception.stacktrace")}
+        return self.exporter.export(spans)
+
+    def shutdown(self) -> None:
+        self.exporter.shutdown()
+
+    def force_flush(self, timeout_millis: int = 30000) -> bool:
+        return self.exporter.force_flush(timeout_millis)
+
+
 def _setup_otlp() -> None:
     from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
@@ -81,7 +104,7 @@ def _setup_otlp() -> None:
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
     provider = TracerProvider()
-    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+    provider.add_span_processor(BatchSpanProcessor(WithoutErrorTexts(OTLPSpanExporter())))
     trace.set_tracer_provider(provider)
     reader = PeriodicExportingMetricReader(OTLPMetricExporter(), export_interval_millis=15000)
     metrics.set_meter_provider(MeterProvider(metric_readers=[reader]))

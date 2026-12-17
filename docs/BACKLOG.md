@@ -25,19 +25,20 @@ Priority: **M** must, **S** should, **C** could. Every "Done" item has a test na
 | 14 | As an engineer I follow one request through all services and agents | 11, 15 | M |
 | 15 | As on-call I am alerted and follow a runbook | 16 | M |
 | 16 | As an engineer I know why booking was slow, and it is faster | 17 | S |
+| 17 | As an engineer I can rebuild the platform in an empty resource group | 2, 10 | M |
+| 18 | As a product owner I know how often each agent is right | 17 | M |
+| 19 | As on-call I see dashboards, alerts and availability tests in Azure | 11, 15, 16 | M |
+| 20 | As a developer my change is tested, scanned and deployed by the pipeline | 10 | M |
+| 23 | As a tech lead I can compare the Foundry-hosted agent with our own | 14 | S |
 
 ## Open
 
 | # | Item | Guide phase | Priority | Waiting for |
 |---|---|---|---|---|
-| 17 | Redeploy to Azure in a clean resource group (T10) | 2, 10 | M | A resource group with the Owner role |
-| 18 | Run the golden sets (350 requests) and fix what fails | 17 | M | A gpt-4.1 deployment |
-| 19 | Azure telemetry: workbooks, alerts, availability tests from two locations | 11, 15, 16 | M | 17 |
-| 20 | First run of the pipeline's deploy stages | 10 | M | 17 |
 | 21 | Move events from RabbitMQ to Service Bus | 2, 8 | M | Registration of Microsoft.ServiceBus |
 | 22 | Put API Management in front of the gateway | 2, 4 | S | Registration of Microsoft.ApiManagement |
-| 23 | Compare the Foundry-hosted agent with the self-hosted one | 14 | S | 17 |
 | 24 | Meet the 800 ms booking target with 200 users | 17 | S | More processor capacity than one shared computer |
+| 26 | Fixed dose limits per medicine, so that an overdose warning does not depend on the model | 13 | M | - |
 | 25 | Screen for a doctor's weekly availability (the API exists) | 5 | C | - |
 
 ## Definition of Done

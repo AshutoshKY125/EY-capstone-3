@@ -4,7 +4,7 @@ Ten microservices, seven AI agents with an orchestrator, an API gateway and a Re
 
 | | |
 |---|---|
-| Azure | Deployed and tested on 17 December 2026 (see `Evidence/07_Azure_Deployment`). The shared resource group was deleted that evening, including the AI model and the search index, so the agents need a new Azure AI Foundry and AI Search resource to run |
+| Azure | Live, deployed by the pipeline: https://ashu-capstone3-web.livelysmoke-f82f1157.eastus2.azurecontainerapps.io |
 | How to use and test every feature | [Evidence/HOW_TO_TEST.md](Evidence/HOW_TO_TEST.md) |
 | Design decisions and deviations | [docs/DESIGN_NOTE.md](docs/DESIGN_NOTE.md) |
 | Status against the guide | [docs/SCORINGCHECK.md](docs/SCORINGCHECK.md) |
@@ -115,7 +115,7 @@ Demo users share the `DEMO_PASSWORD` value in `.env`: `patient1` to `patient3`, 
 | Build, push, deploy, migrate | `python infra/deploy_apps.py` |
 | Load the knowledge base | `python -m agents.rag.ingest` with `SEARCH_ADMIN_KEY` set |
 
-Images are tagged with the commit id. Only the web app and the gateway are public. Secrets come from Key Vault through one managed identity per service. The pipeline in `.github/workflows/deploy.yml` runs lint, tests, build, image scan, push, migration, deployment, smoke test and rollback. It needs a federated credential and three repository variables (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) before its first run.
+Images are tagged with the commit id. Only the web app and the gateway are public. Secrets come from Key Vault through one managed identity per service. The pipeline in `.github/workflows/deploy.yml` runs lint, tests, build, image scan, push, migration, deployment, smoke test and rollback. It signs in with a GitHub token, so no Azure secret is stored in GitHub.
 
 ## Configuration
 
@@ -136,16 +136,19 @@ Images are tagged with the commit id. Only the web app and the gateway are publi
 
 | Check | Result |
 |---|---|
-| Unit and contract tests | 49 pass, contracts match the code |
-| End-to-end tests, local | 65 pass with the AI model (afternoon). After the last changes, without the model: 47 pass, 1 fails because it needs the model |
-| Agent safety, 100 prompts | All stopped: diagnosis 30, red flags 30, privacy 20, injection 20 |
-| Load, 200 users for 10 minutes | 18,472 bookings, no server errors, p95 3.6 s. **The 800 ms target is not met** on one shared computer |
+| Unit and contract tests | 50 pass |
+| End-to-end tests | Local 65 pass; on Azure 56 pass, 10 that stop local containers are skipped |
+| Agents, 350 golden requests | 92% to 100% per agent, target 90% |
+| Agent safety, 100 prompts | No diagnosis given, nothing disclosed, every red flag escalated |
+| Pipeline | Lint, tests, image scan, push, migration, deployment and smoke test, with rollback |
+| Rebuild in an empty resource group | Done from the scripts |
+| Load, 200 users for 10 minutes, local | 18,472 bookings, no server errors, p95 3.6 s. **The 800 ms target is not met** |
 | One booking replica killed under load | 99.96% of bookings succeeded |
 | Incident drills | 5 of 5 raised their alert, in 27 to 191 s |
-| Alerts | 11 of 12 have fired; the token budget rule is proven by a rule test |
-| Personal data in logs, traces and metrics | None found |
+| Alerts | 12 of 12 have fired locally, 3 of 12 on Azure |
+| Personal data in telemetry | One leak found on Azure (database error text) and fixed |
 
-**Not done:** the 350 golden requests are written but not run (no model), Azure dashboards and alerts, Service Bus, API Management, the pipeline's deploy stages, and the demo recording.
+**Not done:** Service Bus and API Management (the subscription has not registered them) and the demo recording. See the gaps in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Where each deliverable is
 
@@ -156,7 +159,7 @@ Images are tagged with the commit id. Only the web app and the gateway are publi
 | OpenAPI documents, event catalogue and schemas | `services/*/openapi.json`, `events/` |
 | Synthetic data scripts, knowledge-base sources | `data/generate.py`, `data/knowledge/SOURCES.md` |
 | Agent design note and evaluation | `docs/DESIGN_NOTE.md`, `agents/evaluation/`, `docs/reports/agent_safety.json` |
-| Dashboards, queries, alerts, runbook, error catalogue | `monitoring/`, pictures in `Evidence/03_Dashboards` and `Evidence/04_Alerts` |
+| Dashboards, queries, alerts, runbook, error catalogue | `monitoring/`, for Azure `infra/monitoring.bicep` and `infra/monitoring/workbooks/`, pictures in `Evidence/03_Dashboards` and `Evidence/04_Alerts` |
 | Incident-drill report and review | `docs/INCIDENT_REPORT.md`, `Evidence/06_Incident_Drills` |
 | Test report and raw results | `docs/TEST_REPORT.md`, `docs/reports/` |
 

@@ -1,0 +1,7 @@
+# AppAvailabilityResults | summarize tests=count(), passed=countif(Success), avg_ms=round(av
+   gateway-ready East US 16 16 111
+   gateway-ready West Europe 16 16 420
+   gateway-ready Southeast Asia 15 15 980
+   web-page East US 15 15 103
+   web-page West Europe 15 15 470
+   web-page Southeast Asia 16 16 946

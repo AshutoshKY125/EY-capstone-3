@@ -1,4 +1,6 @@
 ============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-8.3.5, pluggy-1.7.0 -- C:\Users\Administrator\Desktop\Trainings\Milestone\Milestone_submission_3\Milestone-3\.venv\Scripts\python.exe
+rootdir: C:\Users\Administrator\Desktop\Trainings\Milestone\Milestone_submission_3\Milestone-3
 plugins: anyio-4.16.0, Faker-37.1.0
 collecting ... collected 66 items
 
@@ -69,6 +71,4 @@ tests/test_scenarios.py::test_notification_outage_loses_and_repeats_nothing PASS
 tests/test_scenarios.py::test_malformed_event_is_dead_lettered_and_others_continue PASSED [ 98%]
 tests/test_scenarios.py::test_duplicate_event_has_one_effect PASSED      [100%]
 
-=========================== short test summary info ===========================
-SKIPPED [1] tests\test_agents.py:153: the Foundry-hosted agent uses the Azure managed identity
-================== 65 passed, 1 skipped in 238.33s (0:03:58) ==================
+================== 65 passed, 1 skipped in 245.87s (0:04:05) ==================

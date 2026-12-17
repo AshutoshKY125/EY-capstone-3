@@ -1,0 +1,5 @@
+Alert                               Severity    State    Started_utc
+----------------------------------  ----------  -------  ----------------------------
+booking-latency (ashu-capstone3)    Sev3        Fired    2026-12-17T18:57:04.6629232Z
+suspicious-access (ashu-capstone3)  Sev2        Fired    2026-12-17T18:57:01.3408207Z
+guardrail-spike (ashu-capstone3)    Sev3        Fired    2026-12-17T18:56:33.3943817Z
