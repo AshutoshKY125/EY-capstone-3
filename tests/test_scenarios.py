@@ -1,5 +1,6 @@
 """Test point B: scenarios 2, 3 and 4 without agents, plus failure handling (T3 to T5)."""
 import json
+import os
 import secrets
 import subprocess
 import time
@@ -12,6 +13,8 @@ import pytest
 from conftest import eventually, free_slot
 
 ROOT = Path(__file__).parents[1]
+local_only = pytest.mark.skipif("GATEWAY_URL" in os.environ and "127.0.0.1" not in os.environ["GATEWAY_URL"],
+                                reason="controls local containers; the Azure drills cover this")
 NOTE = {"complaints": "Synthetic complaint text", "diagnosis": "Synthetic finding", "plan": "Review in a week"}
 
 
@@ -147,6 +150,7 @@ def test_role_matrix_is_enforced(api, user, method, path):
     assert getattr(client, method)(path, **body).status_code == 403
 
 
+@local_only
 def test_notification_outage_loses_and_repeats_nothing(api, new_patient):  # T3
     compose("stop", "notification-service")
     try:
@@ -168,6 +172,7 @@ def test_notification_outage_loses_and_repeats_nothing(api, new_patient):  # T3
     assert len(confirmations()) == 1
 
 
+@local_only
 def test_malformed_event_is_dead_lettered_and_others_continue(api, new_patient):  # T5
     admin = api("admin")
 
@@ -180,6 +185,7 @@ def test_malformed_event_is_dead_lettered_and_others_continue(api, new_patient):
     eventually(lambda: ok(api("billing").get("/v1/charges", params={"patient_id": new_patient["id"]}))["items"])
 
 
+@local_only
 def test_duplicate_event_has_one_effect(api):
     pid, rx = f"P-{secrets.token_hex(4).upper()}", f"RX-{secrets.token_hex(4).upper()}"
     event = json.dumps({

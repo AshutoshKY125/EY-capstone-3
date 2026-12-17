@@ -1,4 +1,6 @@
 """Chunk 2, test point A: every agent, the guardrails and the approval workflow. Uses the real model."""
+import os
+
 import pytest
 from test_scenarios import NOTE, consultation, lab_result, ok
 
@@ -146,3 +148,15 @@ def test_operations_brief_traces_every_figure(api):  # AG-7
 def test_agents_follow_the_role_matrix(api):
     for user, name in (("patient2", "operations_brief"), ("nurse", "encounter_summary"), ("admin", "medication_check")):
         assert api(user).post("/v1/agent-tasks", json={"task": name}).status_code == 403
+
+
+@pytest.mark.skipif("GATEWAY_URL" not in os.environ or "127.0.0.1" in os.environ["GATEWAY_URL"],
+                    reason="the Foundry-hosted agent uses the Azure managed identity")
+def test_bill_explanation_hosted_in_foundry(api, new_patient):
+    pid, nurse, billing = new_patient["id"], api("nurse"), api("billing")
+    admission = ok(nurse.post("/v1/admissions", json={"patient_id": pid, "ward": "general"}), 201)
+    eventually(lambda: ok(billing.get("/v1/charges", params={"patient_id": pid}))["items"])
+    ok(nurse.post(f"/v1/admissions/{admission['id']}/discharge"))
+    invoice = eventually(lambda: ok(billing.get("/v1/invoices", params={"patient_id": pid}))["items"])[0]["id"]
+    answer = task(billing, "explain_bill", invoice_id=invoice, host="foundry")
+    assert answer["data"]["host"] == "foundry" and "1,800" in answer["reply"].replace("1800", "1,800")
