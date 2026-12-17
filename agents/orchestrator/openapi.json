@@ -795,6 +795,21 @@
               }
             ],
             "title": "Diagnosis Code"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "self",
+                  "foundry"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
           }
         },
         "type": "object",

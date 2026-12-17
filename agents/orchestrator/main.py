@@ -44,6 +44,7 @@ class Refs(BaseModel):
     patient_id: str | None = Field(None, pattern=r"^P-[0-9A-F]{4,12}$")
     documents: list[str] = Field(default=[], max_length=20)
     diagnosis_code: str | None = Field(None, max_length=10)
+    host: Literal["self", "foundry"] | None = None
 
 
 class TaskIn(BaseModel):

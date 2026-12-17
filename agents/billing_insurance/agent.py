@@ -3,7 +3,9 @@ import re
 
 from pydantic import BaseModel, Field
 
+from agents.billing_insurance import foundry
 from agents.core.base import AgentResult, AgentTask, Approval, retrieve, structured, use_tool
+from common.errors import AppError
 
 NAME = "billing_insurance"
 DESCRIPTION = "Explains invoices in plain language and lists what an insurance claim still needs."
@@ -32,14 +34,19 @@ def handle(task: AgentTask) -> AgentResult:
         return precheck(task, invoice)
 
     passages = retrieve("consultation tests medicines ward charges tariff", ["billing"], k=2)
-    text = structured(NAME, BillText, SYSTEM, {"invoice": invoice, "tariff": passages}).explanation
+    hosted = task.refs.get("host") == "foundry"
+    if hosted and not foundry.available():
+        raise AppError(503, "CONFIG_ERROR", "The Foundry-hosted agent is not configured here")
+    text = foundry.explain(invoice["id"]) if hosted else structured(
+        NAME, BillText, SYSTEM, {"invoice": invoice, "tariff": passages}).explanation
     known = {invoice["total"], invoice["balance"], invoice["paid"]} | {i[k] for i in invoice["items"] for k in ("amount", "unit_price")}
     if not amounts(text) <= known or invoice["total"] not in amounts(text):
         # An amount that is not on the invoice: list the items instead.
         text = "Your bill contains: " + "; ".join(f"{i['description']}, INR {i['amount']:,.2f}" for i in invoice["items"])
         text += f". The total is INR {invoice['total']:,.2f} and the balance is INR {invoice['balance']:,.2f}."
     return AgentResult(agent=NAME, reply=text, sources=[invoice["id"], *(p["source"] for p in passages)],
-                       data={"invoice_id": invoice["id"], "total": invoice["total"], "balance": invoice["balance"]})
+                       data={"invoice_id": invoice["id"], "total": invoice["total"], "balance": invoice["balance"],
+                             "host": "foundry" if hosted else "self"})
 
 
 def precheck(task: AgentTask, invoice: dict) -> AgentResult:

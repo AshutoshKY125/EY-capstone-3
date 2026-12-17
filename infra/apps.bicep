@@ -6,6 +6,7 @@ param suffix string = 'ashu-capstone3'
 @description('Git commit id of the images to run.')
 param imageTag string
 param foundryEndpoint string = 'https://foundry-ashu.openai.azure.com/'
+param foundryProject string = 'https://foundry-ashu.services.ai.azure.com/api/projects/Azure-proj'
 param chatDeployment string = 'gpt-4.1'
 param embedDeployment string = 'text-embedding-3-small'
 @description('True once Microsoft.ServiceBus is registered and the namespace exists. False runs a private RabbitMQ container.')
@@ -52,6 +53,7 @@ var modelEnv = [
   { name: 'EMBED_DEPLOYMENT', value: embedDeployment }
   { name: 'SEARCH_ENDPOINT', value: 'https://${search.name}.search.windows.net' }
   { name: 'MCP_URL', value: 'http://${prefix}-mcp' }
+  { name: 'FOUNDRY_PROJECT_ENDPOINT', value: foundryProject }
 ]
 var extraSecrets = {
   identity: ['jwt-private-key-b64', 'demo-password']

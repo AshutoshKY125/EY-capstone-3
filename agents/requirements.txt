@@ -6,3 +6,4 @@ openai==1.78.1
 mcp==1.9.4
 a2a-sdk==0.2.5
 azure-search-documents==11.5.2
+azure-ai-agents==1.1.0

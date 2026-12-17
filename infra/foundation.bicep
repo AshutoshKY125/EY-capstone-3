@@ -59,6 +59,7 @@ var roles = {
   secretsUser: '4633458b-17de-408a-b874-0445c86b69e6'
   blobContributor: 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
   openAiUser: '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
+  foundryUser: '53ca6127-db72-4b80-b1b0-d745d6d5456d'
   searchIndexReader: '1407120a-92aa-4202-b7e9-c0e197c71c8f'
   serviceBusSender: '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
   serviceBusReceiver: '4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0'
@@ -228,6 +229,17 @@ resource foundryRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: foundry
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.openAiUser)
+    principalId: ids[indexOf(workloads, 'agents')].properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// Lets the agents use the one agent that is hosted in Foundry Agent Service.
+resource foundryAgentRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(foundry.id, suffix, 'agents', roles.foundryUser)
+  scope: foundry
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.foundryUser)
     principalId: ids[indexOf(workloads, 'agents')].properties.principalId
     principalType: 'ServicePrincipal'
   }
