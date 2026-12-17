@@ -1,6 +1,6 @@
 langgraph==0.4.5
 langgraph-checkpoint-postgres==2.0.21
-langchain-core==0.3.59
+langchain-core==0.3.81
 langchain-openai==0.3.16
 openai==1.78.1
 mcp==1.9.4

@@ -93,7 +93,7 @@
    "customWidth": "100",
    "content": {
     "version": "KqlItem/1.0",
-    "query": "let r = AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready';\nlet b = AppRequests | where AppRoleName == 'appointment-service' and Name == 'POST /v1/appointments';\nlet a = AppAvailabilityResults | summarize v = round(100.0 * countif(Success) / count(), 2);\nunion (a | project slo = 'Gateway availability (99.5%)', value = v),\n (b | summarize v = round(100.0 * countif(DurationMs < 800) / count(), 1) | project slo = 'Bookings under 800 ms (95%)', value = v),\n (b | summarize v = round(100.0 * countif(toint(ResultCode) < 500) / count(), 2) | project slo = 'Bookings succeeding (99%)', value = v),\n (r | summarize v = round(100.0 * countif(toint(ResultCode) < 500) / count(), 2) | project slo = 'All requests succeeding', value = v)",
+    "query": "let r = AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' and Name !startswith 'a2a.';\nlet b = AppRequests | where AppRoleName == 'appointment-service' and Name == 'POST /v1/appointments';\nlet a = AppAvailabilityResults | summarize v = round(100.0 * countif(Success) / count(), 2);\nunion (a | project slo = 'Gateway availability (99.5%)', value = v),\n (b | summarize v = round(100.0 * countif(DurationMs < 800) / count(), 1) | project slo = 'Bookings under 800 ms (95%)', value = v),\n (b | summarize v = round(100.0 * countif(toint(ResultCode) < 500) / count(), 2) | project slo = 'Bookings succeeding (99%)', value = v),\n (r | summarize v = round(100.0 * countif(toint(ResultCode) < 500) / count(), 2) | project slo = 'All requests succeeding', value = v)",
     "size": 4,
     "title": "Service level objectives",
     "timeContextFromParameter": "TimeRange",
@@ -150,7 +150,7 @@
    "customWidth": "50",
    "content": {
     "version": "KqlItem/1.0",
-    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' | summarize requests = count() by bin(TimeGenerated, {TimeRange:grain}), AppRoleName",
+    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' and Name !startswith 'a2a.' | summarize requests = count() by bin(TimeGenerated, {TimeRange:grain}), AppRoleName",
     "size": 0,
     "title": "Request rate per service",
     "timeContextFromParameter": "TimeRange",
@@ -168,7 +168,7 @@
    "customWidth": "50",
    "content": {
     "version": "KqlItem/1.0",
-    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' | summarize failure_rate = 100.0 * countif(toint(ResultCode) >= 500) / count() by bin(TimeGenerated, {TimeRange:grain}), AppRoleName",
+    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' and Name !startswith 'a2a.' | summarize failure_rate = 100.0 * countif(toint(ResultCode) >= 500) / count() by bin(TimeGenerated, {TimeRange:grain}), AppRoleName",
     "size": 0,
     "title": "Failure rate per service (%)",
     "timeContextFromParameter": "TimeRange",
@@ -186,7 +186,7 @@
    "customWidth": "50",
    "content": {
     "version": "KqlItem/1.0",
-    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' | summarize p95_ms = percentile(DurationMs, 95) by bin(TimeGenerated, {TimeRange:grain}), AppRoleName",
+    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' and Name !startswith 'a2a.' | summarize p95_ms = percentile(DurationMs, 95) by bin(TimeGenerated, {TimeRange:grain}), AppRoleName",
     "size": 0,
     "title": "p95 latency per service (ms)",
     "timeContextFromParameter": "TimeRange",
@@ -304,7 +304,7 @@
    "customWidth": "100",
    "content": {
     "version": "KqlItem/1.0",
-    "query": "AppRequests | summarize replicas = dcount(AppRoleInstance), last_seen = max(TimeGenerated), requests = count() by AppRoleName, revision = AppVersion | order by AppRoleName asc, last_seen desc",
+    "query": "AppRequests | extend revision = extract('^(.+--[a-z0-9]+)-', 1, AppRoleInstance) | summarize replicas = dcount(AppRoleInstance), last_seen = max(TimeGenerated), requests = count() by AppRoleName, revision | order by AppRoleName asc, last_seen desc",
     "size": 1,
     "title": "Revisions that sent requests",
     "timeContextFromParameter": "TimeRange",

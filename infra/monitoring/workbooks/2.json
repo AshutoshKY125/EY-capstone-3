@@ -93,7 +93,7 @@
    "customWidth": "50",
    "content": {
     "version": "KqlItem/1.0",
-    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' | summarize calls = count(), p50_ms = round(percentile(DurationMs, 50)), p95_ms = round(percentile(DurationMs, 95)) by AppRoleName, Name | top 15 by p95_ms desc",
+    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' and Name !startswith 'a2a.' | summarize calls = count(), p50_ms = round(percentile(DurationMs, 50)), p95_ms = round(percentile(DurationMs, 95)) by AppRoleName, Name | top 15 by p95_ms desc",
     "size": 1,
     "title": "Slowest operations",
     "timeContextFromParameter": "TimeRange",
@@ -111,7 +111,7 @@
    "customWidth": "50",
    "content": {
     "version": "KqlItem/1.0",
-    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' | where toint(ResultCode) >= 400 | summarize errors = count() by AppRoleName, Name, ResultCode | top 15 by errors desc",
+    "query": "AppRequests | where '*' in ({Service}) or AppRoleName in ({Service}) | where Name !has '/health' and Name !has '/ready' and Name !startswith 'a2a.' | where toint(ResultCode) >= 400 | summarize errors = count() by AppRoleName, Name, ResultCode | top 15 by errors desc",
     "size": 1,
     "title": "Errors by operation",
     "timeContextFromParameter": "TimeRange",
@@ -147,7 +147,7 @@
    "customWidth": "50",
    "content": {
     "version": "KqlItem/1.0",
-    "query": "AppDependencies | where '*' in ({Service}) or AppRoleName in ({Service}) | where DependencyType has 'sql' or Name matches regex '^(SELECT|INSERT|UPDATE)' | summarize p95_ms = percentile(DurationMs, 95) by bin(TimeGenerated, {TimeRange:grain}), AppRoleName",
+    "query": "AppDependencies | where '*' in ({Service}) or AppRoleName in ({Service}) | where DependencyType == 'postgresql' | summarize p95_ms = percentile(DurationMs, 95) by bin(TimeGenerated, {TimeRange:grain}), AppRoleName",
     "size": 0,
     "title": "Database query duration p95 (ms)",
     "timeContextFromParameter": "TimeRange",
@@ -165,7 +165,7 @@
    "customWidth": "50",
    "content": {
     "version": "KqlItem/1.0",
-    "query": "AppDependencies | where '*' in ({Service}) or AppRoleName in ({Service}) | where DependencyType startswith 'HTTP' or isnotempty(Target) | summarize calls = count(), failed = countif(Success == false), p95_ms = round(percentile(DurationMs, 95)) by AppRoleName, Target | order by failed desc, calls desc | take 20",
+    "query": "AppDependencies | where '*' in ({Service}) or AppRoleName in ({Service}) | where DependencyType == 'HTTP' | summarize calls = count(), failed = countif(Success == false), p95_ms = round(percentile(DurationMs, 95)) by AppRoleName, Target | order by failed desc, calls desc | take 20",
     "size": 1,
     "title": "Outgoing calls: p95 and failures",
     "timeContextFromParameter": "TimeRange",

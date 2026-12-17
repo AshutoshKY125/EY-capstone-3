@@ -11,10 +11,17 @@ receivers:
           static_configs: [{ targets: ["${env:BROKER_METRICS}"] }]
 processors:
   batch: {}
+  # Background jobs ask their database for work twice a second. Each question would become its own trace and cost money.
+  filter/polling:
+    error_mode: ignore
+    traces:
+      span:
+        - 'IsRootSpan() and attributes["db.system"] != nil'
+        - 'IsMatch(name, "^a2a\\.server\\.events")'
 exporters:
   azuremonitor: { connection_string: "${env:CONNECTION}" }
 service:
   pipelines:
-    traces: { receivers: [otlp], processors: [batch], exporters: [azuremonitor] }
+    traces: { receivers: [otlp], processors: [filter/polling, batch], exporters: [azuremonitor] }
     metrics: { receivers: [otlp, prometheus], processors: [batch], exporters: [azuremonitor] }
     logs: { receivers: [otlp], processors: [batch], exporters: [azuremonitor] }

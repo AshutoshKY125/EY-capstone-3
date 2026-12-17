@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 
 SVC = "| where '*' in ({Service}) or AppRoleName in ({Service})"
-REQ = f"AppRequests {SVC} | where Name !has '/health' and Name !has '/ready'"
+REQ = f"AppRequests {SVC} | where Name !has '/health' and Name !has '/ready' and Name !startswith 'a2a.'"
 
 
 def metric(name: str) -> str:
@@ -35,14 +35,14 @@ union (a | project slo = 'Gateway availability (99.5%)', value = v),
         ("p95 latency per service (ms)", "linechart", f"{REQ} | summarize p95_ms = percentile(DurationMs, 95) by bin(TimeGenerated, {{TimeRange:grain}}), AppRoleName", 50),
         ("CPU", "metric", "UsageNanoCores", 50), ("Memory", "metric", "WorkingSetBytes", 50),
         ("Replicas", "metric", "Replicas", 50), ("Restarts", "metric", "RestartCount", 50),
-        ("Revisions that sent requests", "table", "AppRequests | summarize replicas = dcount(AppRoleInstance), last_seen = max(TimeGenerated), requests = count() by AppRoleName, revision = AppVersion | order by AppRoleName asc, last_seen desc", 100),
+        ("Revisions that sent requests", "table", "AppRequests | extend revision = extract('^(.+--[a-z0-9]+)-', 1, AppRoleInstance) | summarize replicas = dcount(AppRoleInstance), last_seen = max(TimeGenerated), requests = count() by AppRoleName, revision | order by AppRoleName asc, last_seen desc", 100),
     ],
     "2 API and Dependency Performance": [
         ("Slowest operations", "table", f"{REQ} | summarize calls = count(), p50_ms = round(percentile(DurationMs, 50)), p95_ms = round(percentile(DurationMs, 95)) by AppRoleName, Name | top 15 by p95_ms desc", 50),
         ("Errors by operation", "table", f"{REQ} | where toint(ResultCode) >= 400 | summarize errors = count() by AppRoleName, Name, ResultCode | top 15 by errors desc", 50),
         ("Error codes in the logs", "barchart", f"AppTraces {SVC} | where isnotempty(tostring(Properties.error_code)) | summarize errors = count() by error_code = tostring(Properties.error_code)", 50),
-        ("Database query duration p95 (ms)", "linechart", f"AppDependencies {SVC} | where DependencyType has 'sql' or Name matches regex '^(SELECT|INSERT|UPDATE)' | summarize p95_ms = percentile(DurationMs, 95) by bin(TimeGenerated, {{TimeRange:grain}}), AppRoleName", 50),
-        ("Outgoing calls: p95 and failures", "table", f"AppDependencies {SVC} | where DependencyType startswith 'HTTP' or isnotempty(Target) | summarize calls = count(), failed = countif(Success == false), p95_ms = round(percentile(DurationMs, 95)) by AppRoleName, Target | order by failed desc, calls desc | take 20", 50),
+        ("Database query duration p95 (ms)", "linechart", f"AppDependencies {SVC} | where DependencyType == 'postgresql' | summarize p95_ms = percentile(DurationMs, 95) by bin(TimeGenerated, {{TimeRange:grain}}), AppRoleName", 50),
+        ("Outgoing calls: p95 and failures", "table", f"AppDependencies {SVC} | where DependencyType == 'HTTP' | summarize calls = count(), failed = countif(Success == false), p95_ms = round(percentile(DurationMs, 95)) by AppRoleName, Target | order by failed desc, calls desc | take 20", 50),
         ("Circuit breaker events", "table", f"{metric('sh.circuit.events')} | summarize events = sum(Sum) by {p('target')}, {p('state')}, AppRoleName", 50),
         ("Dependencies between services", "table", f"AppDependencies {SVC} | join kind=inner (AppRequests | project OperationId, ParentId, called = AppRoleName) on OperationId, $left.Id == $right.ParentId | summarize calls = count(), p95_ms = round(percentile(DurationMs, 95)), failed = countif(Success == false) by caller = AppRoleName, called | order by calls desc", 100),
     ],

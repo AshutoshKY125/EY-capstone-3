@@ -5,7 +5,11 @@ RUN npm ci --no-audit --no-fund
 COPY web/ ./
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.28-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
+# Security fixes that are newer than the base image.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 ENV GATEWAY_URL=http://gateway:8000 NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY web/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /web/dist /usr/share/nginx/html
