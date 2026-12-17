@@ -7,8 +7,8 @@ tests:
   - interval: 15s
     name: TokenBudget fires above 80 percent of 400,000 tokens
     input_series:
-      - { series: 'sh_llm_tokens{agent="concierge",kind="in"}', values: "0+20000x20" }
-      - { series: 'sh_llm_tokens{agent="triage",kind="in"}', values: "0+1000x20" }
+      - { series: 'sh_agent_tokens_today{agent="concierge"}', values: "0+20000x20" }
+      - { series: 'sh_agent_tokens_today{agent="triage"}', values: "0+1000x20" }
     alert_rule_test:
       - eval_time: 2m
         alertname: TokenBudget

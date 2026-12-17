@@ -129,8 +129,8 @@ var rules = [
     query: 'AppMetrics | where Name == "sh.agent.guardrail_blocks" | summarize blocks = sum(Sum) | where blocks > 15' }
   { name: 'suspicious-access', severity: 2, window: 'PT5M', text: 'More than 10 rejected requests in 5 minutes'
     query: 'AppMetrics | where Name == "sh.auth.failures" | summarize failures = sum(Sum) by reason = tostring(Properties.reason) | where failures > 10' }
-  { name: 'token-budget', severity: 3, window: 'P1D', text: 'An agent used 80 percent of its 400,000 daily tokens'
-    query: 'AppMetrics | where Name == "sh.llm.tokens" | summarize tokens = sum(Sum) by agent = tostring(Properties.agent) | where tokens > 320000' }
+  { name: 'token-budget', severity: 3, window: 'PT10M', text: 'An agent used 80 percent of its 400,000 daily tokens'
+    query: 'AppMetrics | where Name == "sh.agent.tokens_today" | summarize tokens = max(Max) by agent = tostring(Properties.agent) | where tokens > 320000' }
 ]
 
 resource logAlerts 'Microsoft.Insights/scheduledQueryRules@2023-03-15-preview' = [for r in rules: {
@@ -144,7 +144,7 @@ resource logAlerts 'Microsoft.Insights/scheduledQueryRules@2023-03-15-preview' =
     severity: r.severity
     enabled: true
     scopes: [workspace.id]
-    evaluationFrequency: r.window == 'P1D' ? 'PT1H' : 'PT5M'
+    evaluationFrequency: 'PT5M'
     windowSize: r.window
     criteria: {
       allOf: [{ query: r.query, timeAggregation: 'Count', operator: 'GreaterThan', threshold: 0, failingPeriods: { numberOfEvaluationPeriods: 1, minFailingPeriodsToAlert: 1 } }]

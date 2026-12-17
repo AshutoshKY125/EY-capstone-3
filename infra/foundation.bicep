@@ -9,8 +9,8 @@ param chatCapacity int = 100
 param embedCapacity int = 50
 @description('Standard has its own regional quota. GlobalStandard shares one quota across the subscription.')
 param embedSku string = 'Standard'
-@description('GitHub repository whose main branch may deploy.')
-param githubRepository string = 'AshutoshKY125/EY-capstone-3'
+@description('GitHub repository whose main branch may deploy, with the permanent ids that GitHub puts in its token.')
+param githubRepository string = 'AshutoshKY125@155048384/EY-capstone-3@1500572901'
 param searchSku string = 'basic'
 @description('Separate because AI Search capacity differs between regions.')
 param searchLocation string = 'eastus'

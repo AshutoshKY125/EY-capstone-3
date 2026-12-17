@@ -14,8 +14,10 @@ from common.context import correlation_id, new_id, utcnow
 from common.db import SessionLocal
 from common.errors import AppError
 from common.logging import log
+from common.telemetry import meter
 
 DAILY_BUDGET = int(os.environ.get("DAILY_TOKEN_BUDGET", "400000"))
+tokens_today = meter.create_gauge("sh.agent.tokens_today")
 AGENT_FOR = {
     "appointment": "concierge", "faq": "concierge", "triage": "triage",
     "encounter_summary": "clinical_docs", "discharge_summary": "clinical_docs",
@@ -30,6 +32,8 @@ def delegate(task: AgentTask) -> AgentResult:
         start = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
         used = db.scalar(select(func.coalesce(func.sum(AgentRun.tokens_in + AgentRun.tokens_out), 0)).where(
             AgentRun.agent == agent, AgentRun.at >= start))
+    # From the database, because a counter forgets what an agent used before a restart.
+    tokens_today.set(used, {"agent": agent})
     if used >= DAILY_BUDGET:
         log("agent.budget_reached", "ERROR", target=agent, error_code="LLM_RATE_LIMIT")
         raise AppError(429, "LLM_RATE_LIMIT", "The assistant has reached its daily limit. Use the normal screens today")

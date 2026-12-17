@@ -54,6 +54,6 @@ groups:
         labels: { severity: sev2 }
         annotations: { summary: "{{ $value | humanize }} rejected requests ({{ $labels.reason }})", runbook: "runbook.md#suspiciousaccess" }
       - alert: TokenBudget
-        expr: sum by (agent) (increase(sh_llm_tokens[24h])) > 320000
+        expr: max by (agent) (sh_agent_tokens_today) > 320000
         labels: { severity: sev3 }
         annotations: { summary: "{{ $labels.agent }} has used 80 percent of its daily tokens", runbook: "runbook.md#tokenbudget" }
