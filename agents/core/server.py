@@ -11,13 +11,13 @@ from a2a.server.tasks import InMemoryTaskStore
 from a2a.types import AgentCapabilities, AgentCard, AgentSkill, DataPart, Message, Part, Role
 from fastapi import FastAPI, Request
 
-from agents.core.base import AgentTask, caller_token, run_agent
+from agents.core.base import AgentTask, caller_token, llm_errors, run_agent
 from common.auth import decode_token
 from common.context import new_id
 from common.errors import AppError, error_response, install_error_handlers
 from common.logging import log, setup_logging
 from common.middleware import CorrelationIdMiddleware
-from common.telemetry import setup_telemetry
+from common.telemetry import setup_telemetry, start_at_zero
 
 NAME = os.environ["AGENT_NAME"]
 module = importlib.import_module(f"agents.{NAME}.agent")
@@ -88,3 +88,4 @@ async def ready():
 
 
 setup_telemetry(app)
+start_at_zero(llm_errors, *({"code": c} for c in ("429", "timeout", "filter", "other")))

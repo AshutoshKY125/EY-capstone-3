@@ -16,7 +16,7 @@ from common.errors import conflict, invalid, not_found
 from common.events import publish
 from common.logging import log
 from common.service import create_app
-from common.telemetry import lab_critical_alerts, lab_turnaround_ms
+from common.telemetry import lab_critical_alerts, lab_turnaround_ms, start_at_zero
 
 from .models import CriticalAlert, Explanation, LabOrder, LabTest, Result
 
@@ -269,3 +269,4 @@ async def watch_acknowledgements() -> None:
 
 
 app = create_app("lab", [router], {"LabOrdered": on_ordered}, [watch_acknowledgements])
+start_at_zero(lab_critical_alerts, *({"status": s} for s in ("sent", "acknowledged", "late")))

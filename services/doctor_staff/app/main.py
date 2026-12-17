@@ -65,7 +65,7 @@ def generate_slots(db, doctor: Doctor, start: date, days: int) -> int:
                 at += step
     if not rows:
         return 0
-    return db.execute(insert(Slot).values(rows).on_conflict_do_nothing()).rowcount
+    return len(db.execute(insert(Slot).values(rows).on_conflict_do_nothing().returning(Slot.id)).all())
 
 
 @router.get("/departments")

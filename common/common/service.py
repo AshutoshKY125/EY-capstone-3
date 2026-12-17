@@ -9,13 +9,14 @@ from sqlalchemy import select, text
 
 from .audit import audit
 from .auth import User, require
+from .config import get_settings
 from .context import utcnow
 from .db import AuditLog, FailedWork, SessionLocal, engine, get_db, paginate
 from .errors import AppError, conflict, install_error_handlers, not_found
 from .events import EventConsumer, EventHandler, OutboxRelay
 from .logging import log, setup_logging
 from .middleware import CorrelationIdMiddleware
-from .telemetry import setup_telemetry
+from .telemetry import auth_failures, setup_telemetry, start_at_zero
 from .transport import make_transport
 
 
@@ -63,6 +64,8 @@ def create_app(name: str, routers: Iterable[APIRouter], handlers: dict[str, Even
         app.include_router(router)
     app.include_router(_operations(name, handlers or {}))
     setup_telemetry(app, engine)
+    start_at_zero(auth_failures, *({"reason": r, "service": get_settings().service_name}
+                                   for r in ("forbidden", "invalid_token", "missing_token", "expired")))
     return app
 
 

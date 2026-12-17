@@ -15,3 +15,4 @@ known-first-party = ["agents", "app", "common", "conftest"]
 "agents/**" = ["E501"]  # prompts and safety patterns are easier to review unwrapped
 "tests/drills/**" = ["B023", "E402", "E501", "UP031"]
 "agents/evaluation/**" = ["E402"]
+"tests/test_requirements.py" = ["E501", "S608"]

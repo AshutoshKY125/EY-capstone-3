@@ -118,6 +118,7 @@ services:
     environment:
       <<: *env
       SERVICE_NAME: lab-service
+      CRITICAL_ACK_MINUTES: ${CRITICAL_ACK_MINUTES:-10}
       DATABASE_URL: postgresql+psycopg://lab:${PG_PASSWORD}@postgres/lab
 
   pharmacy-service:

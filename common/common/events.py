@@ -22,6 +22,7 @@ from .telemetry import (
     events_latency_ms,
     events_published,
     outbox_backlog,
+    start_at_zero,
     tracer,
 )
 
@@ -94,6 +95,8 @@ class EventConsumer:
         for event_type in handlers:
             if subscription not in CATALOGUE[event_type][2]:
                 raise ValueError(f"{subscription} is not a catalogued subscriber of {event_type}")
+        service = get_settings().service_name
+        start_at_zero(events_dead_lettered, *({"event_type": e, "service": service} for e in (*handlers, "unknown")))
 
     async def run(self) -> None:
         topics = sorted({CATALOGUE[e][0] for e in self.handlers})

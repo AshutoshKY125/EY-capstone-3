@@ -16,10 +16,10 @@ from .telemetry import auth_failures
 # V vitals only, X may order tests or prescribe, D may save drafts for approval. Anything missing is denied.
 MATRIX: dict[str, dict[str, str]] = {
     "patient": {"patient": "RWO", "appointment": "RWO", "emr": "RO", "lab": "RO", "billing": "RO"},
-    "receptionist": {"patient": "RW", "appointment": "RW", "billing": "R"},
+    "receptionist": {"patient": "RW", "appointment": "RW", "bed": "R"},
     "doctor": {"patient": "R", "appointment": "R", "emr": "RWAVXD", "lab": "RXAD", "pharmacy": "RX",
                "bed": "R"},
-    "nurse": {"patient": "R", "appointment": "R", "emr": "RV", "lab": "R", "bed": "RW"},
+    "nurse": {"patient": "R", "appointment": "R", "emr": "RV", "lab": "R", "pharmacy": "R", "bed": "RW"},
     "lab_technician": {"patient": "RM", "lab": "RW"},
     "pharmacist": {"patient": "RM", "emr": "RM", "pharmacy": "RWA"},
     "billing_officer": {"patient": "RM", "appointment": "R", "billing": "RWA"},

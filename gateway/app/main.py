@@ -19,7 +19,7 @@ from common.context import correlation_id
 from common.errors import AppError, error_response, install_error_handlers
 from common.logging import log, setup_logging
 from common.middleware import CorrelationIdMiddleware
-from common.telemetry import setup_telemetry, tracer
+from common.telemetry import auth_failures, setup_telemetry, start_at_zero, tracer
 
 ROUTES = {
     "auth": "identity", "roles": "identity", "users": "identity",
@@ -106,6 +106,7 @@ async def _state(service: str, path: str) -> str:
 async def authenticate(request: Request) -> dict:
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
     if scheme.lower() != "bearer" or not token:
+        auth_failures.add(1, {"reason": "missing_token", "service": "api-gateway"})
         log("auth.failed", "WARNING", reason="missing_token", error_code="AUTH_INVALID", status=401, audit=True)
         raise AppError(401, "AUTH_INVALID", "Sign in to continue")
     claims = await asyncio.to_thread(decode_token, token)
@@ -173,3 +174,4 @@ async def forward(path: str, request: Request):
 
 
 setup_telemetry(app)
+start_at_zero(auth_failures, *({"reason": r, "service": "api-gateway"} for r in ("invalid_token", "missing_token", "expired")))

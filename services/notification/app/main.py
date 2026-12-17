@@ -10,7 +10,7 @@ from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from common.auth import User, current_user, deny, require
-from common.context import new_id, utcnow
+from common.context import new_id, patient_ref, utcnow
 from common.db import FailedWork, SessionLocal, get_db, paginate
 from common.errors import invalid, not_found
 from common.http import call
@@ -85,7 +85,13 @@ def list_notifications(status: str | None = None, page: int = Query(1, ge=1),
     if status:
         query = query.where(Notification.status == status)
     hide = ("message", "destination") if user.role == "sre" else ()
-    return paginate(db, query, page, size, lambda n: {k: v for k, v in view(n).items() if k not in hide})
+
+    def visible(n: Notification) -> dict:
+        row = {k: v for k, v in view(n).items() if k not in hide}
+        if user.role == "sre" and n.recipient_type == "patient":
+            row["recipient_id"] = patient_ref(n.recipient_id)  # the SRE works without patient identifiers
+        return row
+    return paginate(db, query, page, size, visible)
 
 
 @router.get("/notifications/{notification_id}")

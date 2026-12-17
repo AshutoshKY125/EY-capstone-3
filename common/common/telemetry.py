@@ -27,6 +27,16 @@ circuit_events = meter.create_counter("sh.circuit.events")
 auth_failures = meter.create_counter("sh.auth.failures")
 
 
+def start_at_zero(counter, *label_sets: dict) -> None:
+    """Creates the series before anything happens.
+
+    A counter that first appears with the value 1 has no earlier sample, so Prometheus sees no increase
+    and an alert on the first event after a restart would never fire.
+    """
+    for labels in label_sets:
+        counter.add(0, labels)
+
+
 def setup_telemetry(app=None, engine=None) -> None:
     settings = get_settings()
     os.environ.setdefault("OTEL_SERVICE_NAME", settings.service_name)
