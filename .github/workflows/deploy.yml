@@ -1,0 +1,88 @@
+name: build-test-deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GROUP: Azure
+  PREFIX: ashu-capstone3
+  ACR: acrashucapstone3
+
+jobs:
+  check:
+    name: Lint, unit and contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t checks -f tests/Dockerfile .
+      - run: docker run --rm -v "$PWD:/repo" checks
+      - name: Web build
+        run: docker build -f web/Dockerfile .
+
+  build:
+    name: Build, scan and push
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # federated sign-in; no Azure secret is stored in GitHub
+    strategy:
+      matrix:
+        include:
+          - { image: identity, file: services/identity/Dockerfile }
+          - { image: patient, file: services/patient/Dockerfile }
+          - { image: doctor-staff, file: services/doctor_staff/Dockerfile }
+          - { image: appointment, file: services/appointment/Dockerfile }
+          - { image: emr, file: services/emr/Dockerfile }
+          - { image: lab, file: services/lab/Dockerfile }
+          - { image: pharmacy, file: services/pharmacy/Dockerfile }
+          - { image: billing, file: services/billing/Dockerfile }
+          - { image: bed-ward, file: services/bed_ward/Dockerfile }
+          - { image: notification, file: services/notification/Dockerfile }
+          - { image: gateway, file: gateway/Dockerfile }
+          - { image: web, file: web/Dockerfile }
+          - { image: agents, file: agents/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with: &azure
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: echo "TAG=${GITHUB_SHA::12}" >> "$GITHUB_ENV"
+      - run: docker build -t "$ACR.azurecr.io/${{ matrix.image }}:$TAG" -f ${{ matrix.file }} .
+      - name: Scan image
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.62.1 image \
+            --severity CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$ACR.azurecr.io/${{ matrix.image }}:$TAG"
+      - run: az acr login -n "$ACR" && docker push "$ACR.azurecr.io/${{ matrix.image }}:$TAG"
+
+  deploy:
+    name: Migrate, deploy, smoke test
+    needs: build
+    runs-on: ubuntu-latest
+    environment: azure
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: echo "TAG=${GITHUB_SHA::12}" >> "$GITHUB_ENV"
+      - name: Deploy with rollback
+        run: bash scripts/release.sh "$TAG"
