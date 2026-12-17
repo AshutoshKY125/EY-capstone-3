@@ -3,7 +3,7 @@
 It can only propose. The orchestrator books after the patient has confirmed one proposed option.
 """
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
@@ -16,7 +16,8 @@ NAME = "concierge"
 DESCRIPTION = "Books, reschedules and cancels appointments through conversation and answers hospital questions."
 AUTONOMY = "L3 after patient confirmation"
 SKILLS = {"appointment": "Find, book, move or cancel an appointment", "faq": "Answer a question about the hospital"}
-MAX_STEPS = 6
+MAX_STEPS = 8
+SEARCH_DAYS = 7
 
 SYSTEM = """You are the appointment assistant of CityCare hospital. Today is {today}.
 Days: {days}.
@@ -26,7 +27,7 @@ Appointments:
 - Then call propose_options with the two best slot ids, or fewer if there are fewer. For a move, also pass the appointment id.
 - To cancel, call list_my_appointments and then propose_cancel. If two visits match, propose both instead of asking in words.
 - You cannot book, move or cancel anything yourself. Never say it is done. Ask the patient to confirm an option.
-- If no slot fits, say so and offer the nearest other day that you have searched.
+- search_slots moves on to the next free day by itself. If first_free_day is not the day asked for, say that the asked day is full.
 Questions about the hospital:
 - Call search_knowledge and answer only from what it returns. If it has no answer, say you don't know and suggest reception.
 Safety:
@@ -53,9 +54,14 @@ def handle(task: AgentTask) -> AgentResult:
     @tool
     def search_slots(department: str, on: str, part_of_day: str = "any") -> str:
         """Free slots. department is a code such as dermatology, on is YYYY-MM-DD, part_of_day is morning, afternoon or any."""
-        rows = use_tool(NAME, "appointment.search_slots", department=department, on=on, part_of_day=part_of_day)
-        found.update({r["slot_id"]: r | {"department": department} for r in rows})
-        return json.dumps(rows) if rows else "No free slots"
+        asked = date.fromisoformat(on)
+        for offset in range(SEARCH_DAYS):  # a full day moves on to the next one, so the model need not try each date
+            day = (asked + timedelta(days=offset)).isoformat()
+            rows = use_tool(NAME, "appointment.search_slots", department=department, on=day, part_of_day=part_of_day)
+            if rows:
+                found.update({r["slot_id"]: r | {"department": department} for r in rows})
+                return json.dumps({"asked_for": on, "first_free_day": day, "slots": rows})
+        return f"No free slots in the {SEARCH_DAYS} days from {on}"
 
     @tool
     def list_my_appointments() -> str:

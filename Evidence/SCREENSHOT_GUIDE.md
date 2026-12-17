@@ -18,6 +18,8 @@ Every picture is one laptop screen, 1440 x 900. A page longer than that is split
 
 Use the browser at full screen and 100% zoom, and capture only the visible screen.
 
+**The Azure apps and registry were removed on 17 December. Pictures 2, 3 and 4 need a new deployment. Pictures 1, 5 and 9 are possible only while the remaining resources exist.**
+
 Must have:
 
 | # | File name | Where | What must be visible |
@@ -36,5 +38,5 @@ Good to have:
 | 7 | `04_Alerts/RabbitMQ_Dead_Letter.png` | http://127.0.0.1:18672, Queues, filter `dlq` (user `hospital`, `BROKER_PASSWORD` in `.env`) | Dead-letter queues |
 | 8 | `07_Azure_Deployment/09_Foundry_Models.png` | ai.azure.com, Foundry-Ashu, Deployments | gpt-4.1 and the embedding model |
 | 9 | `07_Azure_Deployment/10_Search_Index.png` | Portal, `srch-ashu-capstone3`, Indexes | `hospital-knowledge`, 50 documents |
-| 10 | `08_Tests/Test_Run.png` | Terminal, `.venv\Scripts\python -m pytest tests -v` | 39 passed |
+| 10 | `08_Tests/Test_Run.png` | Terminal, `.venv\Scripts\python -m pytest tests -v` | 64 or 65 passed |
 | 11 | `02_Scenarios/Scenario_2d_Invoice_PDF.png` | `billing`, Invoices, open one, **Open PDF** | Itemised invoice |

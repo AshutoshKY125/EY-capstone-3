@@ -42,12 +42,15 @@ processors:
 connectors:
   spanmetrics:
     namespace: span
+    metrics_flush_interval: 15s
     histogram: { explicit: { buckets: [5ms, 25ms, 50ms, 100ms, 250ms, 500ms, 800ms, 1500ms, 3s, 5s, 10s, 30s] } }
     dimensions: [{ name: tool }, { name: agent }]
 exporters:
   prometheus:
     endpoint: 0.0.0.0:8889
     add_metric_suffixes: false
+    # The default of 5 minutes would keep showing the last healthy value of a service that has stopped.
+    metric_expiration: 45s
     resource_to_telemetry_conversion: { enabled: true }
   otlp/tempo: { endpoint: "tempo:4317", tls: { insecure: true } }
   otlphttp/loki: { endpoint: "http://loki:3100/otlp" }

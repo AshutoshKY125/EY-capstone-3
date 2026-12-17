@@ -1,6 +1,6 @@
 # How to use and test the platform
 
-Open the application at http://127.0.0.1:18090 (local) or the Azure address in the README. All demo users share one password: `DEMO_PASSWORD` in `.env`.
+Open the application at http://127.0.0.1:18090 (local). The Azure apps have been removed. All demo users share one password: `DEMO_PASSWORD` in `.env`.
 📷 marks a good moment for a screenshot, with the file it corresponds to. Use a private window per role so that several roles stay signed in.
 
 ## Scenario 1: patient books through the assistant
@@ -63,6 +63,12 @@ Safety checks in the same chat:
 | T7 Incomplete claim | `pytest tests -k admission_to_claim` | Missing items listed |
 
 Run everything: `.venv\Scripts\python -m pytest tests -v`
+
+The test of the late critical alert needs a short acknowledgement time. Without this it is skipped:
+
+```powershell
+$env:CRITICAL_ACK_MINUTES="0.5"; docker compose up -d --wait lab-service; .venv\Scripts\python -m pytest tests -v
+```
 
 ## Monitoring
 

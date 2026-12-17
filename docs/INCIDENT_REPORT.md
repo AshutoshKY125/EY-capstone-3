@@ -20,5 +20,16 @@ Target for detection: 5 minutes or less; all five drills met it. In drill 3 the 
 | Impact | Results could not be entered and new tests could not be ordered. Booking, consultation notes and billing continued. |
 | Root cause | The only Lab replica was stopped on purpose. |
 | What worked | All 3 waiting orders were processed after the restart; none lost. |
-| What monitoring missed | Nothing shows a doctor that ordering is down before they try it. |
+| What monitoring missed | **ServiceDown (Sev 1) did not fire.** The collector kept the last healthy reading for 5 minutes. Fixed, then proven by stopping the service again: delivered after 83 s. Also, nothing shows a doctor that ordering is down before they try it. |
 | Improvements | Run two Lab replicas; show a banner in the app when a service is down; alert on the number of waiting lab orders by age. |
+
+## Follow-up: alerts that could not fire
+
+The audit after the drills compared the alerts that were delivered with the alerts that should have been.
+
+| Alert | Cause | Fix | Proof |
+|---|---|---|---|
+| ServiceDown | Stale health reading kept for 5 minutes | Readings expire after 45 s | Delivered 83 s after a real stop |
+| CriticalLabAlertLate | A counter that starts at 1 shows no increase | Alert counters start at 0 | `test_late_acknowledgement_raises_the_sev1_alert` |
+
+The second cause also delayed drill 3. Lesson: an alert counts as working only after it has been seen to fire.

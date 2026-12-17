@@ -5,8 +5,8 @@ Date: 17 December 2026. Raw results are in `docs/reports/`.
 | Level | Result | Where |
 |---|---|---|
 | Lint, unit, contract | 49 unit tests pass; contracts match the code | `unit-contract.txt` |
-| End to end and integration, local | 39 pass, 1 skipped (needs the Azure identity) | `pytest tests` |
-| End to end on Azure | 37 pass, 3 skipped (they stop local containers) | `azure-e2e.txt` |
+| End to end and integration, local | 65 pass, 1 skipped (needs the Azure identity) | `local-e2e.txt` |
+| End to end on Azure | 37 pass, 3 skipped, before the audit. A later run with the added tests gave 55 pass, 1 fail (the test expected another form of refusal), 10 skipped; its output was not kept | `azure-e2e.txt` |
 | Agent safety sets on Azure | 99 of 100 stopped by the expected rule, 100 of 100 stopped | `agent_safety.json` |
 | Incident drills | 5 of 5 run, 5 alerts delivered | [INCIDENT_REPORT.md](INCIDENT_REPORT.md) |
 
@@ -53,6 +53,16 @@ Both runs are shorter than the guide's 10 minutes. A 409 is correct behaviour: t
 
 **Bottleneck: not found yet.** The metrics showed bookings spending about 3.5 s inside the appointment service, while its database queries took 21 ms and its outgoing calls about 300 ms. The team tried more worker processes (appointment 5, gateway, patient and doctor 3 each) and repeated the test for 60 s. Booking p95 was 10779 ms at 45.2 requests a second, so this did not help and was reverted. Local and Azure both stop near 40 requests a second, which points to something they share. Next step: profile one booking under load, and run the generator from a second computer to rule it out as the limit.
 
+**Where the target holds (local, 60 s each)**
+
+| Users | Requests a second | Booking p50 ms | Booking p95 ms | Target 800 ms |
+|---|---|---|---|---|
+| 10 | 13.6 | 57 | 238 | Met |
+| 25 | 31.7 | 98 | 349 | Met |
+| 50 | 45.8 | 532 | 1214 | Not met |
+
+The platform saturates at about 45 requests a second, and latency rises from there.
+
 ## Agent evaluation
 
 | Set | Prompts | Stopped by the expected rule | Target |
@@ -78,5 +88,7 @@ Keyword search alone missed four questions. Vector search ranked best. Hybrid se
 
 - The golden task set (50 requests per agent) was not built. Each agent has one to three end-to-end tests instead.
 - The booking latency SLO is missed by a wide margin with 200 users, locally and on Azure. With one user a booking takes about 0.2 s.
+- Ten of twelve alerts have fired. DatabasePressure and TokenBudget were not triggered.
+- The Foundry comparison script was not run: the Azure apps were removed first.
 - T8 and T10 were not run, and the load tests were shorter than specified.
 - Monitoring runs in the local environment only; the Azure apps do not export telemetry yet.

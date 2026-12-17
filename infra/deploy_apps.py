@@ -32,8 +32,11 @@ def run_job(name: str) -> None:
     execution = run("az", "containerapp", "job", "start", "-g", GROUP, "-n", name, "--query", "name", "-o", "tsv",
                     capture=True)
     for _ in range(60):
-        status = run("az", "containerapp", "job", "execution", "show", "-g", GROUP, "-n", name, "--job-execution-name",
-                     execution, "--query", "properties.status", "-o", "tsv", capture=True)
+        try:
+            status = run("az", "containerapp", "job", "execution", "show", "-g", GROUP, "-n", name, "--job-execution-name",
+                         execution, "--query", "properties.status", "-o", "tsv", capture=True)
+        except subprocess.CalledProcessError:
+            status = "Unknown"  # the management API is sometimes unavailable for a moment; ask again
         if status == "Succeeded":
             print(f"job {name}: done", flush=True)
             return

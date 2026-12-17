@@ -4,7 +4,7 @@ Ten microservices, seven AI agents with an orchestrator, an API gateway and a Re
 
 | | |
 |---|---|
-| Live on Azure | https://ashu-capstone3-web.purplehill-e2e4375e.eastus2.azurecontainerapps.io |
+| Azure | Deployed and tested on 17 December 2026 (see `Evidence/07_Azure_Deployment`); its apps and image registry have since been removed. `infra/` recreates them. The agents also need Azure AI Foundry and AI Search when run locally |
 | How to use and test every feature | [Evidence/HOW_TO_TEST.md](Evidence/HOW_TO_TEST.md) |
 | Design decisions and deviations | [docs/DESIGN_NOTE.md](docs/DESIGN_NOTE.md) |
 | Test results | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) |
