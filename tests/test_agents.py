@@ -142,7 +142,7 @@ def test_discharge_chain_and_claim(api, new_patient):  # AG-6
 def test_operations_brief_traces_every_figure(api):  # AG-7
     brief = task(api("admin"), "operations_brief")
     assert len(brief["data"]["points"]) >= 3 and not brief["data"]["unavailable"], brief
-    assert all(p["query"] in ("occupancy", "waiting", "stock", "appointments") for p in brief["data"]["points"])
+    assert {p["query"] for p in brief["data"]["points"]} == {"occupancy", "waiting", "stock", "appointments"}
 
 
 def test_agents_follow_the_role_matrix(api):

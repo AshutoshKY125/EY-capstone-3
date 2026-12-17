@@ -97,6 +97,18 @@ def numbers(value: Any) -> set[str]:
     return {f"{float(n):g}" for n in re.findall(r"\d+(?:\.\d+)?", str(value))}
 
 
+def plain(key: str, rows: list[dict] | str) -> str:
+    """States the facts of a query without the model, for a topic whose own point was removed."""
+    if isinstance(rows, str):
+        return f"{rows}."
+    line = {"occupancy": lambda r: f"{r['name']} {r['occupied']} of {r['beds']} beds",
+            "waiting": lambda r: f"{r['department'].replace('_', ' ')} {r['waiting_now']} waiting, {r['average_wait_minutes']} minutes on average",
+            "stock": lambda r: f"{r['name']} {r['stock']} left",
+            "appointments": lambda r: f"{r['department'].replace('_', ' ')} {r['booked_tomorrow']} tomorrow, {r['no_show_percent']} percent no-shows"}[key]
+    title = {"occupancy": "Beds in use", "waiting": "Waiting", "stock": "Low stock", "appointments": "Appointments"}[key]
+    return f"{title}: {'; '.join(map(line, rows))}."
+
+
 def handle(task: AgentTask) -> AgentResult:
     state = copy_context().run(brief_graph.invoke, {"data": {}})
     data = state["data"]
@@ -105,6 +117,8 @@ def handle(task: AgentTask) -> AgentResult:
     known = numbers(data) | numbers(state["warnings"])
     # A figure that no query returned removes the point.
     points = [p.model_dump() for p in state["brief"].points if p.query in QUERIES and numbers(p.text) <= known]
+    covered = {p["query"] for p in points}
+    points += [{"query": k, "text": plain(k, data[k])} for k in QUERIES if k not in covered and data.get(k) is not None]
     return AgentResult(
         agent=NAME, sources=[QUERIES[q] for q in sorted({p["query"] for p in points})],
         reply=" ".join(p["text"] for p in points) or "No notable figures today.",
