@@ -36,6 +36,7 @@ x-agent-env: &agent-env
   EMBED_DEPLOYMENT: ${EMBED_DEPLOYMENT:-text-embedding-3-small}
   SEARCH_ENDPOINT: ${SEARCH_ENDPOINT:-}
   SEARCH_API_KEY: ${SEARCH_API_KEY:-}
+  DAILY_TOKEN_BUDGET: ${DAILY_TOKEN_BUDGET:-400000}
 
 services:
   postgres:

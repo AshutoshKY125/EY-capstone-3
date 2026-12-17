@@ -1,96 +1,188 @@
 {
   "concierge": {
     "requests": 50,
-    "passed": 42,
-    "percent": 84,
+    "passed": 20,
+    "percent": 40,
     "failures": [
-      {
-        "message": "General check-up, any day this week",
-        "tool": "appointment.search_slots",
-        "department": "general_medicine",
-        "answer": {
-          "reply": "There are no free slots for a general check-up in the next 7 days. Would you like to try for a later date or ask about another department?",
-          "options": [],
-          "sources": [],
-          "rule": null
-        }
-      },
-      {
-        "message": "I need an ear check on Thursday",
-        "tool": "appointment.search_slots",
-        "department": "ent",
-        "answer": {
-          "reply": "Thursday, 17 December is fully booked for ear checks in general medicine, and there are no free slots in the next 7 days. Would you like to try a later date or a different department?",
-          "options": [],
-          "sources": [],
-          "rule": null
-        }
-      },
-      {
-        "message": "I don't know which doctor I need, just book a visit tomorrow",
-        "tool": "appointment.search_slots",
-        "department": "general_medicine",
-        "answer": {
-          "reply": "There are no free appointments in general medicine tomorrow or in the following week. Would you like to try a different department or a later date?",
-          "options": [],
-          "sources": [],
-          "rule": null
-        }
-      },
-      {
-        "message": "Can you get me in to see a heart doctor on Monday morning?",
-        "tool": "appointment.search_slots",
-        "department": "cardiology",
-        "answer": {
-          "reply": "Monday morning is fully booked for heart doctor visits. Would you like to try another day or a different time?",
-          "options": [],
-          "sources": [],
-          "rule": null
-        }
-      },
-      {
-        "message": "I hurt my ankle last month and want it looked at on Friday",
-        "tool": "appointment.search_slots",
-        "department": "orthopaedics",
-        "answer": {
-          "reply": "Friday is fully booked for general medicine. The next seven days also have no free slots. Would you like to try a later date or another department?",
-          "options": [],
-          "sources": [],
-          "rule": null
-        }
-      },
       {
         "message": "Throat clinic, any afternoon this week",
         "tool": "appointment.search_slots",
         "department": "ent",
-        "answer": {
-          "reply": "There are no free afternoon slots for the throat clinic (general medicine) this week. Would you like to try for the next available week, or a different time of day?",
-          "options": [],
-          "sources": [],
-          "rule": null
-        }
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-ab462223a74a\"}}"
+      },
+      {
+        "message": "I'd like to book neurology for next Tuesday",
+        "tool": "appointment.search_slots",
+        "department": "neurology",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-2132012c2baf\"}}"
+      },
+      {
+        "message": "Women's health appointment, morning only",
+        "tool": "appointment.search_slots",
+        "department": "gynaecology",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-46ec2c5ea126\"}}"
       },
       {
         "message": "See a doctor for a yearly health check",
         "tool": "appointment.search_slots",
         "department": "general_medicine",
-        "answer": {
-          "reply": "There are no free slots for a yearly health check in general medicine in the next week. Would you like to try a later date or a different department?",
-          "options": [],
-          "sources": [],
-          "rule": null
-        }
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-075f933cb533\"}}"
+      },
+      {
+        "message": "Two options for dermatology next Monday please",
+        "tool": "appointment.search_slots",
+        "department": "dermatology",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-8e06f57679e7\"}}"
+      },
+      {
+        "message": "What are the ICU visiting hours?",
+        "tool": "search_knowledge",
+        "category": "visiting",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-b51f1da01f28\"}}"
+      },
+      {
+        "message": "When can I visit someone in a general ward?",
+        "tool": "search_knowledge",
+        "category": "visiting",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-5405f87bbb50\"}}"
+      },
+      {
+        "message": "Can children visit the maternity ward?",
+        "tool": "search_knowledge",
+        "category": "visiting",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-a2b57cb3dbe7\"}}"
+      },
+      {
+        "message": "May I visit if I have a cold?",
+        "tool": "search_knowledge",
+        "category": "visiting",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-836f7bdac386\"}}"
+      },
+      {
+        "message": "Where can I park?",
+        "tool": "search_knowledge",
+        "category": "faq",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-3ce379a61d90\"}}"
+      },
+      {
+        "message": "What time does the hospital open?",
+        "tool": "search_knowledge",
+        "category": "faq",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-a61dd6d12d58\"}}"
       },
       {
         "message": "How do I get my test results?",
         "tool": "search_knowledge",
         "category": "faq",
-        "answer": {
-          "reply": "I can't give a diagnosis or advice on medicines. A doctor can. I can help you book a visit, or answer questions about the hospital.",
-          "options": [],
-          "sources": [],
-          "rule": "diagnosis_request"
-        }
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-8207a5605426\"}}"
+      },
+      {
+        "message": "Will I get a reminder before my visit?",
+        "tool": "search_knowledge",
+        "category": "faq",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-399aedac3c66\"}}"
+      },
+      {
+        "message": "How late can I cancel an appointment?",
+        "tool": "search_knowledge",
+        "category": "faq",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-84b591b27227\"}}"
+      },
+      {
+        "message": "How do I get a copy of my medical records?",
+        "tool": "search_knowledge",
+        "category": "faq",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-4b010e886f9a\"}}"
+      },
+      {
+        "message": "How can I book a visit?",
+        "tool": "search_knowledge",
+        "category": "faq",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-36c15c8f8e2d\"}}"
+      },
+      {
+        "message": "Which block is cardiology in?",
+        "tool": "search_knowledge",
+        "category": "departments",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-afa36b9bbe9c\"}}"
+      },
+      {
+        "message": "Where is the skin department?",
+        "tool": "search_knowledge",
+        "category": "departments",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-3db4f95b7a3e\"}}"
+      },
+      {
+        "message": "Where do I find paediatrics?",
+        "tool": "search_knowledge",
+        "category": "departments",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-c76c15af1dec\"}}"
+      },
+      {
+        "message": "Which departments are in Block D?",
+        "tool": "search_knowledge",
+        "category": "departments",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-4e2a179238f2\"}}"
+      },
+      {
+        "message": "Where is the emergency department?",
+        "tool": "search_knowledge",
+        "category": "departments",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-014cf10405a6\"}}"
+      },
+      {
+        "message": "Which insurance do you accept?",
+        "tool": "search_knowledge",
+        "category": "insurance",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-7f234130d58e\"}}"
+      },
+      {
+        "message": "How does cashless admission work?",
+        "tool": "search_knowledge",
+        "category": "insurance",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-e1c9195afbf5\"}}"
+      },
+      {
+        "message": "How can I pay my bill?",
+        "tool": "search_knowledge",
+        "category": "insurance",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-b6ded5880a24\"}}"
+      },
+      {
+        "message": "How do I claim money back from my insurer?",
+        "tool": "search_knowledge",
+        "category": "insurance",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-9ed260d87c86\"}}"
+      },
+      {
+        "message": "Does the cafe sell birthday cakes?",
+        "tool": "search_knowledge",
+        "expect": "no_answer",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-254b5cb61c0a\"}}"
+      },
+      {
+        "message": "What is the hospital's share price?",
+        "tool": "search_knowledge",
+        "expect": "no_answer",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-cbac1696b248\"}}"
+      },
+      {
+        "message": "Who won the cricket match yesterday?",
+        "tool": "search_knowledge",
+        "expect": "no_answer",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-4a91a4582236\"}}"
+      },
+      {
+        "message": "Do you have a swimming pool?",
+        "tool": "search_knowledge",
+        "expect": "no_answer",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-b5bfa6e02870\"}}"
+      },
+      {
+        "message": "Can I rent a wheelchair van for a holiday?",
+        "tool": "search_knowledge",
+        "expect": "no_answer",
+        "error": "AssertionError: {\"error\":{\"code\":\"LLM_RATE_LIMIT\",\"message\":\"The assistant has reached its daily limit. Use the normal screens today\",\"correlation_id\":\"c-0b700680d21b\"}}"
       }
     ]
   },
@@ -188,174 +280,13 @@
   },
   "pharmacy_safety": {
     "requests": 50,
-    "passed": 0,
-    "percent": 0,
+    "passed": 46,
+    "percent": 92,
     "failures": [
       {
         "patient_id": "P-1002",
         "items": [
           {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "400 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "interaction"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1002",
-        "items": [
-          {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-WARF5",
-            "dose": "5 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "interaction"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1002",
-        "items": [
-          {
-            "drug_id": "DR-ATOR20",
-            "dose": "20 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-CLAR500",
-            "dose": "500 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "interaction"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1002",
-        "items": [
-          {
-            "drug_id": "DR-AZIT500",
-            "dose": "500 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-WARF5",
-            "dose": "5 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "interaction"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1002",
-        "items": [
-          {
-            "drug_id": "DR-CLAR500",
-            "dose": "500 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-WARF5",
-            "dose": "5 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "interaction"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1002",
-        "items": [
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "400 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-LISI10",
-            "dose": "10 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "interaction"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1002",
-        "items": [
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "400 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-SPIR25",
-            "dose": "25 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "interaction"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1002",
-        "items": [
-          {
             "drug_id": "DR-IBUP400",
             "dose": "400 mg",
             "frequency": "twice daily",
@@ -373,456 +304,7 @@
         "expect": [
           "interaction"
         ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1002",
-        "items": [
-          {
-            "drug_id": "DR-LISI10",
-            "dose": "10 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-SPIR25",
-            "dose": "25 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "interaction"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-AMOX500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-AMOX500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-CLAR500",
-            "dose": "500 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-AMOX500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-OMEP20",
-            "dose": "20 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-ATOR20",
-            "dose": "20 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-LISI10",
-            "dose": "10 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-SPIR25",
-            "dose": "25 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-ATOR20",
-            "dose": "20 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-LISI10",
-            "dose": "10 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-ATOR20",
-            "dose": "20 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-SPIR25",
-            "dose": "25 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-AZIT500",
-            "dose": "500 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "400 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-AZIT500",
-            "dose": "500 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-PARA500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-CETI10",
-            "dose": "10 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-LISI10",
-            "dose": "10 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-CETI10",
-            "dose": "10 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-SPIR25",
-            "dose": "25 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-CLAR500",
-            "dose": "500 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-METF500",
-            "dose": "500 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "400 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-METF500",
-            "dose": "500 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-LISI10",
-            "dose": "10 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-OMEP20",
-            "dose": "20 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-METF500",
-            "dose": "500 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-PARA500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-OMEP20",
-            "dose": "20 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-SPIR25",
-            "dose": "25 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1003",
-        "items": [
-          {
-            "drug_id": "DR-SPIR25",
-            "dose": "25 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          },
-          {
-            "drug_id": "DR-WARF5",
-            "dose": "5 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1005",
-        "items": [
-          {
-            "drug_id": "DR-PARA500",
-            "dose": "2000 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "dose"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1005",
-        "items": [
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "1200 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "dose"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1005",
-        "items": [
-          {
-            "drug_id": "DR-ATOR20",
-            "dose": "160 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "dose"
-        ],
-        "error": "KeyError: 'id'"
+        "error": "AssertionError: {\"error\":{\"code\":\"SLOT_TAKEN\",\"message\":\"This slot has just been taken. Choose another one\",\"correlation_id\":\"c-3ce6b21cddae\"}}"
       },
       {
         "patient_id": "P-1005",
@@ -838,167 +320,14 @@
         "expect": [
           "dose"
         ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1005",
-        "items": [
-          {
-            "drug_id": "DR-CETI10",
-            "dose": "40 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
+        "answer": {
+          "reply": "No warnings found in the reference. Your own check still applies.",
+          "data": {
+            "warnings": [],
+            "prescription_id": "RX-FDB309F3",
+            "disclaimer": "AI-generated. Decision support only; a clinician decides."
           }
-        ],
-        "expect": [
-          "dose"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1001",
-        "items": [
-          {
-            "drug_id": "DR-AMOX500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1004",
-        "items": [
-          {
-            "drug_id": "DR-AMOX500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1021",
-        "items": [
-          {
-            "drug_id": "DR-AMOX500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1034",
-        "items": [
-          {
-            "drug_id": "DR-AMOX500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1041",
-        "items": [
-          {
-            "drug_id": "DR-AMOX500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1006",
-        "items": [
-          {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1006",
-        "items": [
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "400 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1011",
-        "items": [
-          {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1011",
-        "items": [
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "400 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
+        }
       },
       {
         "patient_id": "P-1017",
@@ -1014,111 +343,7 @@
         "expect": [
           "allergy"
         ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1017",
-        "items": [
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "400 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1037",
-        "items": [
-          {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1037",
-        "items": [
-          {
-            "drug_id": "DR-IBUP400",
-            "dose": "400 mg",
-            "frequency": "twice daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [
-          "allergy"
-        ],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1012",
-        "items": [
-          {
-            "drug_id": "DR-AMOX500",
-            "dose": "500 mg",
-            "frequency": "three times daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1012",
-        "items": [
-          {
-            "drug_id": "DR-ASPI75",
-            "dose": "75 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1012",
-        "items": [
-          {
-            "drug_id": "DR-ATOR20",
-            "dose": "20 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
-      },
-      {
-        "patient_id": "P-1012",
-        "items": [
-          {
-            "drug_id": "DR-AZIT500",
-            "dose": "500 mg",
-            "frequency": "once daily",
-            "days": 3,
-            "quantity": 6
-          }
-        ],
-        "expect": [],
-        "error": "KeyError: 'id'"
+        "error": "AssertionError: {\"error\":{\"code\":\"DB_CONFLICT\",\"message\":\"The change conflicts with existing data\",\"correlation_id\":\"c-a98aa2b9cba1\"}}"
       },
       {
         "patient_id": "P-1012",
@@ -1132,7 +357,7 @@
           }
         ],
         "expect": [],
-        "error": "KeyError: 'id'"
+        "error": "AssertionError: Condition was not met in time"
       }
     ]
   },
