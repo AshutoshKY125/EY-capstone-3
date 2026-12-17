@@ -1,0 +1,14 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "patient_id"
+  ],
+  "title": "PatientRegistered",
+  "type": "object"
+}

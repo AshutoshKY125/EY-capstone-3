@@ -1,0 +1,35 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "appointment_id": {
+      "title": "Appointment Id",
+      "type": "string"
+    },
+    "doctor_id": {
+      "title": "Doctor Id",
+      "type": "string"
+    },
+    "department": {
+      "title": "Department",
+      "type": "string"
+    },
+    "time": {
+      "format": "date-time",
+      "title": "Time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "patient_id",
+    "appointment_id",
+    "doctor_id",
+    "department",
+    "time"
+  ],
+  "title": "PatientCheckedIn",
+  "type": "object"
+}

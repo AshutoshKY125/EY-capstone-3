@@ -1,0 +1,170 @@
+[
+ {
+  "username": "patient1",
+  "display_name": "Raksha Patla",
+  "role": "patient",
+  "patient_id": "P-1001"
+ },
+ {
+  "username": "patient2",
+  "display_name": "Yahvi Dada",
+  "role": "patient",
+  "patient_id": "P-1002"
+ },
+ {
+  "username": "patient3",
+  "display_name": "Kai Salvi",
+  "role": "patient",
+  "patient_id": "P-1003"
+ },
+ {
+  "username": "doctor1",
+  "display_name": "Dr. Jagat Nagarajan",
+  "role": "doctor",
+  "staff_id": "D-01"
+ },
+ {
+  "username": "doctor2",
+  "display_name": "Dr. Yadavi Vala",
+  "role": "doctor",
+  "staff_id": "D-02"
+ },
+ {
+  "username": "doctor3",
+  "display_name": "Dr. Harshil Kapoor",
+  "role": "doctor",
+  "staff_id": "D-03"
+ },
+ {
+  "username": "doctor4",
+  "display_name": "Dr. Osha Swaminathan",
+  "role": "doctor",
+  "staff_id": "D-04"
+ },
+ {
+  "username": "doctor5",
+  "display_name": "Dr. Ridhi Khatri",
+  "role": "doctor",
+  "staff_id": "D-05"
+ },
+ {
+  "username": "doctor6",
+  "display_name": "Dr. Aarnav Buch",
+  "role": "doctor",
+  "staff_id": "D-06"
+ },
+ {
+  "username": "doctor7",
+  "display_name": "Dr. Indrajit Mani",
+  "role": "doctor",
+  "staff_id": "D-07"
+ },
+ {
+  "username": "doctor8",
+  "display_name": "Dr. Guneet Sengupta",
+  "role": "doctor",
+  "staff_id": "D-08"
+ },
+ {
+  "username": "doctor9",
+  "display_name": "Dr. Advay Swaminathan",
+  "role": "doctor",
+  "staff_id": "D-09"
+ },
+ {
+  "username": "doctor10",
+  "display_name": "Dr. Dipta Kade",
+  "role": "doctor",
+  "staff_id": "D-10"
+ },
+ {
+  "username": "doctor11",
+  "display_name": "Dr. Mekhala Krishnamurthy",
+  "role": "doctor",
+  "staff_id": "D-11"
+ },
+ {
+  "username": "doctor12",
+  "display_name": "Dr. Ijaya Parikh",
+  "role": "doctor",
+  "staff_id": "D-12"
+ },
+ {
+  "username": "doctor13",
+  "display_name": "Dr. Krisha Varghese",
+  "role": "doctor",
+  "staff_id": "D-13"
+ },
+ {
+  "username": "doctor14",
+  "display_name": "Dr. Faraj Oak",
+  "role": "doctor",
+  "staff_id": "D-14"
+ },
+ {
+  "username": "doctor15",
+  "display_name": "Dr. Gaurav Yogi",
+  "role": "doctor",
+  "staff_id": "D-15"
+ },
+ {
+  "username": "doctor16",
+  "display_name": "Dr. Brinda Mani",
+  "role": "doctor",
+  "staff_id": "D-16"
+ },
+ {
+  "username": "doctor17",
+  "display_name": "Dr. Tanvi Dhaliwal",
+  "role": "doctor",
+  "staff_id": "D-17"
+ },
+ {
+  "username": "doctor18",
+  "display_name": "Dr. Dayamai Bakshi",
+  "role": "doctor",
+  "staff_id": "D-18"
+ },
+ {
+  "username": "reception",
+  "display_name": "Chanakya Biswas",
+  "role": "receptionist",
+  "staff_id": "ST-reception"
+ },
+ {
+  "username": "nurse",
+  "display_name": "Nitara Sridhar",
+  "role": "nurse",
+  "staff_id": "ST-nurse"
+ },
+ {
+  "username": "lab",
+  "display_name": "Manan Acharya",
+  "role": "lab_technician",
+  "staff_id": "ST-lab"
+ },
+ {
+  "username": "pharmacist",
+  "display_name": "Girindra Dave",
+  "role": "pharmacist",
+  "staff_id": "ST-pharmacist"
+ },
+ {
+  "username": "billing",
+  "display_name": "Rehaan Madan",
+  "role": "billing_officer",
+  "staff_id": "ST-billing"
+ },
+ {
+  "username": "admin",
+  "display_name": "Matthew Jha",
+  "role": "administrator",
+  "staff_id": "ST-admin"
+ },
+ {
+  "username": "sre",
+  "display_name": "Nathaniel Merchant",
+  "role": "sre",
+  "staff_id": "ST-sre"
+ }
+]

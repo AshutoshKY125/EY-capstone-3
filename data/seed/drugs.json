@@ -1,0 +1,137 @@
+[
+ {
+  "id": "DR-PARA500",
+  "name": "Paracetamol",
+  "category": "analgesic",
+  "strength": "500 mg",
+  "unit_price": 2.0,
+  "stock": 900,
+  "reorder_level": 200
+ },
+ {
+  "id": "DR-IBUP400",
+  "name": "Ibuprofen",
+  "category": "nsaid",
+  "strength": "400 mg",
+  "unit_price": 4.0,
+  "stock": 500,
+  "reorder_level": 120
+ },
+ {
+  "id": "DR-ASPI75",
+  "name": "Aspirin",
+  "category": "antiplatelet",
+  "strength": "75 mg",
+  "unit_price": 1.5,
+  "stock": 600,
+  "reorder_level": 150
+ },
+ {
+  "id": "DR-WARF5",
+  "name": "Warfarin",
+  "category": "anticoagulant",
+  "strength": "5 mg",
+  "unit_price": 6.0,
+  "stock": 180,
+  "reorder_level": 60
+ },
+ {
+  "id": "DR-AMOX500",
+  "name": "Amoxicillin",
+  "category": "antibiotic",
+  "strength": "500 mg",
+  "unit_price": 8.0,
+  "stock": 400,
+  "reorder_level": 100
+ },
+ {
+  "id": "DR-AZIT500",
+  "name": "Azithromycin",
+  "category": "antibiotic",
+  "strength": "500 mg",
+  "unit_price": 22.0,
+  "stock": 220,
+  "reorder_level": 60
+ },
+ {
+  "id": "DR-METF500",
+  "name": "Metformin",
+  "category": "antidiabetic",
+  "strength": "500 mg",
+  "unit_price": 3.0,
+  "stock": 700,
+  "reorder_level": 200
+ },
+ {
+  "id": "DR-ATOR20",
+  "name": "Atorvastatin",
+  "category": "statin",
+  "strength": "20 mg",
+  "unit_price": 9.0,
+  "stock": 450,
+  "reorder_level": 100
+ },
+ {
+  "id": "DR-CLAR500",
+  "name": "Clarithromycin",
+  "category": "antibiotic",
+  "strength": "500 mg",
+  "unit_price": 28.0,
+  "stock": 140,
+  "reorder_level": 40
+ },
+ {
+  "id": "DR-LISI10",
+  "name": "Lisinopril",
+  "category": "ace_inhibitor",
+  "strength": "10 mg",
+  "unit_price": 7.0,
+  "stock": 320,
+  "reorder_level": 80
+ },
+ {
+  "id": "DR-SPIR25",
+  "name": "Spironolactone",
+  "category": "diuretic",
+  "strength": "25 mg",
+  "unit_price": 8.5,
+  "stock": 160,
+  "reorder_level": 50
+ },
+ {
+  "id": "DR-SALB100",
+  "name": "Salbutamol inhaler",
+  "category": "bronchodilator",
+  "strength": "100 mcg",
+  "unit_price": 145.0,
+  "stock": 60,
+  "reorder_level": 20
+ },
+ {
+  "id": "DR-CETI10",
+  "name": "Cetirizine",
+  "category": "antihistamine",
+  "strength": "10 mg",
+  "unit_price": 2.5,
+  "stock": 500,
+  "reorder_level": 100
+ },
+ {
+  "id": "DR-OMEP20",
+  "name": "Omeprazole",
+  "category": "ppi",
+  "strength": "20 mg",
+  "unit_price": 5.0,
+  "stock": 480,
+  "reorder_level": 120
+ },
+ {
+  "id": "DR-INSG100",
+  "name": "Insulin glargine",
+  "category": "insulin",
+  "strength": "100 IU/ml",
+  "unit_price": 620.0,
+  "stock": 24,
+  "reorder_level": 20
+ }
+]

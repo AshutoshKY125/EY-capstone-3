@@ -1,0 +1,24 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "invoice_id": {
+      "title": "Invoice Id",
+      "type": "string"
+    },
+    "amount": {
+      "title": "Amount",
+      "type": "number"
+    }
+  },
+  "required": [
+    "patient_id",
+    "invoice_id",
+    "amount"
+  ],
+  "title": "PaymentReceived",
+  "type": "object"
+}

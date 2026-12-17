@@ -1,0 +1,39 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "alert_id": {
+      "title": "Alert Id",
+      "type": "string"
+    },
+    "order_id": {
+      "title": "Order Id",
+      "type": "string"
+    },
+    "doctor_id": {
+      "title": "Doctor Id",
+      "type": "string"
+    },
+    "test": {
+      "title": "Test",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "patient_id",
+    "alert_id",
+    "order_id",
+    "doctor_id",
+    "test",
+    "value"
+  ],
+  "title": "CriticalLabValueDetected",
+  "type": "object"
+}

@@ -1,0 +1,8 @@
+langgraph==0.4.5
+langgraph-checkpoint-postgres==2.0.21
+langchain-core==0.3.59
+langchain-openai==0.3.16
+openai==1.78.1
+mcp==1.9.4
+a2a-sdk==0.2.5
+azure-search-documents==11.5.2

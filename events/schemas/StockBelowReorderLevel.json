@@ -1,0 +1,19 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "drug_id": {
+      "title": "Drug Id",
+      "type": "string"
+    },
+    "level": {
+      "title": "Level",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "drug_id",
+    "level"
+  ],
+  "title": "StockBelowReorderLevel",
+  "type": "object"
+}

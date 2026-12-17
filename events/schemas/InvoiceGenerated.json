@@ -1,0 +1,33 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "invoice_id": {
+      "title": "Invoice Id",
+      "type": "string"
+    },
+    "amount": {
+      "title": "Amount",
+      "type": "number"
+    },
+    "type": {
+      "enum": [
+        "opd",
+        "ipd"
+      ],
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "patient_id",
+    "invoice_id",
+    "amount",
+    "type"
+  ],
+  "title": "InvoiceGenerated",
+  "type": "object"
+}

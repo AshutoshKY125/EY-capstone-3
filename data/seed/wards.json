@@ -1,0 +1,32 @@
+[
+ {
+  "code": "general",
+  "name": "General Ward",
+  "beds": 24,
+  "daily_rate": 1800
+ },
+ {
+  "code": "private",
+  "name": "Private Ward",
+  "beds": 12,
+  "daily_rate": 5200
+ },
+ {
+  "code": "icu",
+  "name": "Intensive Care Unit",
+  "beds": 8,
+  "daily_rate": 12500
+ },
+ {
+  "code": "maternity",
+  "name": "Maternity Ward",
+  "beds": 10,
+  "daily_rate": 3600
+ },
+ {
+  "code": "paediatric",
+  "name": "Paediatric Ward",
+  "beds": 10,
+  "daily_rate": 2600
+ }
+]

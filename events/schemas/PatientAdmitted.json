@@ -1,0 +1,34 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "admission_id": {
+      "title": "Admission Id",
+      "type": "string"
+    },
+    "bed_id": {
+      "title": "Bed Id",
+      "type": "string"
+    },
+    "ward": {
+      "title": "Ward",
+      "type": "string"
+    },
+    "daily_rate": {
+      "title": "Daily Rate",
+      "type": "number"
+    }
+  },
+  "required": [
+    "patient_id",
+    "admission_id",
+    "bed_id",
+    "ward",
+    "daily_rate"
+  ],
+  "title": "PatientAdmitted",
+  "type": "object"
+}

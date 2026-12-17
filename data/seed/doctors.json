@@ -1,0 +1,794 @@
+[
+ {
+  "id": "D-01",
+  "name": "Dr. Jagat Nagarajan",
+  "department": "general_medicine",
+  "qualification": "MBBS, MD",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 1,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 2,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 3,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 4,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 5,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 6,
+    "start": "09:00",
+    "end": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "D-02",
+  "name": "Dr. Yadavi Vala",
+  "department": "general_medicine",
+  "qualification": "MBBS, MS",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 1,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 2,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 3,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 4,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 5,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 6,
+    "start": "14:00",
+    "end": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "D-03",
+  "name": "Dr. Harshil Kapoor",
+  "department": "cardiology",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 1,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 2,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 3,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 4,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 5,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 6,
+    "start": "09:00",
+    "end": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "D-04",
+  "name": "Dr. Osha Swaminathan",
+  "department": "cardiology",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 1,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 2,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 3,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 4,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 5,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 6,
+    "start": "14:00",
+    "end": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "D-05",
+  "name": "Dr. Ridhi Khatri",
+  "department": "dermatology",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 1,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 2,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 3,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 4,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 5,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 6,
+    "start": "09:00",
+    "end": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "D-06",
+  "name": "Dr. Aarnav Buch",
+  "department": "dermatology",
+  "qualification": "MBBS, MD",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 1,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 2,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 3,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 4,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 5,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 6,
+    "start": "14:00",
+    "end": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "D-07",
+  "name": "Dr. Indrajit Mani",
+  "department": "orthopaedics",
+  "qualification": "MBBS, MD",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 1,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 2,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 3,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 4,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 5,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 6,
+    "start": "09:00",
+    "end": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "D-08",
+  "name": "Dr. Guneet Sengupta",
+  "department": "orthopaedics",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 1,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 2,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 3,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 4,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 5,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 6,
+    "start": "14:00",
+    "end": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "D-09",
+  "name": "Dr. Advay Swaminathan",
+  "department": "paediatrics",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 1,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 2,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 3,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 4,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 5,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 6,
+    "start": "09:00",
+    "end": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "D-10",
+  "name": "Dr. Dipta Kade",
+  "department": "paediatrics",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 1,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 2,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 3,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 4,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 5,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 6,
+    "start": "14:00",
+    "end": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "D-11",
+  "name": "Dr. Mekhala Krishnamurthy",
+  "department": "gynaecology",
+  "qualification": "MBBS, MS",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 1,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 2,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 3,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 4,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 5,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 6,
+    "start": "09:00",
+    "end": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "D-12",
+  "name": "Dr. Ijaya Parikh",
+  "department": "gynaecology",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 1,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 2,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 3,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 4,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 5,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 6,
+    "start": "14:00",
+    "end": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "D-13",
+  "name": "Dr. Krisha Varghese",
+  "department": "neurology",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 1,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 2,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 3,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 4,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 5,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 6,
+    "start": "09:00",
+    "end": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "D-14",
+  "name": "Dr. Faraj Oak",
+  "department": "neurology",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 1,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 2,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 3,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 4,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 5,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 6,
+    "start": "14:00",
+    "end": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "D-15",
+  "name": "Dr. Gaurav Yogi",
+  "department": "ent",
+  "qualification": "MBBS, MS",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 1,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 2,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 3,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 4,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 5,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 6,
+    "start": "09:00",
+    "end": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "D-16",
+  "name": "Dr. Brinda Mani",
+  "department": "ent",
+  "qualification": "MBBS, DNB",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 1,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 2,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 3,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 4,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 5,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 6,
+    "start": "14:00",
+    "end": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "D-17",
+  "name": "Dr. Tanvi Dhaliwal",
+  "department": "emergency",
+  "qualification": "MBBS, MS",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 1,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 2,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 3,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 4,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 5,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   {
+    "weekday": 6,
+    "start": "09:00",
+    "end": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "D-18",
+  "name": "Dr. Dayamai Bakshi",
+  "department": "emergency",
+  "qualification": "MBBS, MD",
+  "slot_minutes": 30,
+  "schedule": [
+   {
+    "weekday": 0,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 1,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 2,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 3,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 4,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 5,
+    "start": "14:00",
+    "end": "18:00"
+   },
+   {
+    "weekday": 6,
+    "start": "14:00",
+    "end": "18:00"
+   }
+  ]
+ }
+]

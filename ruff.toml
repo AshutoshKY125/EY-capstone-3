@@ -1,0 +1,15 @@
+line-length = 140
+target-version = "py311"
+extend-exclude = ["services/*/migrations/versions", "agents/orchestrator/migrations/versions"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+# B008: FastAPI dependencies. S101: pytest asserts. S311: synthetic data. S603/S606/S607: fixed commands.
+# S110/S112 stay on. UP017 keeps datetime.timezone.utc.
+ignore = ["B008", "S101", "S311", "S603", "S606", "S607", "UP017", "S104", "S108"]
+
+[lint.isort]
+known-first-party = ["agents", "app", "common", "conftest"]
+
+[lint.per-file-ignores]
+"agents/**" = ["E501"]  # prompts and safety patterns are easier to review unwrapped

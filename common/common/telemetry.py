@@ -1,0 +1,80 @@
+"""Traces and metrics. Exports to Application Insights or an OTLP collector, whichever is configured."""
+import os
+
+from opentelemetry import metrics, propagate, trace
+
+from .config import get_settings
+
+tracer = trace.get_tracer("smarthospital")
+meter = metrics.get_meter("smarthospital")
+
+# Metric names and dimensions are fixed by guide 7.3.
+appointments_booked = meter.create_counter("sh.appointments.booked")
+appointments_noshow = meter.create_counter("sh.appointments.noshow")
+opd_wait_ms = meter.create_histogram("sh.opd.wait_ms", unit="ms")
+lab_turnaround_ms = meter.create_histogram("sh.lab.turnaround_ms", unit="ms")
+lab_critical_alerts = meter.create_counter("sh.lab.critical_alerts")
+prescriptions_issued = meter.create_counter("sh.prescriptions.issued")
+pharmacy_stock_low = meter.create_counter("sh.pharmacy.stock_low")
+beds_occupancy_ratio = meter.create_gauge("sh.beds.occupancy_ratio")
+invoices_generated = meter.create_counter("sh.invoices.generated")
+events_published = meter.create_counter("sh.events.published")
+events_consumed = meter.create_counter("sh.events.consumed")
+events_dead_lettered = meter.create_counter("sh.events.dead_lettered")
+events_latency_ms = meter.create_histogram("sh.events.latency_ms", unit="ms")
+outbox_backlog = meter.create_gauge("sh.events.outbox_backlog")
+circuit_events = meter.create_counter("sh.circuit.events")
+auth_failures = meter.create_counter("sh.auth.failures")
+
+
+def setup_telemetry(app=None, engine=None) -> None:
+    settings = get_settings()
+    os.environ.setdefault("OTEL_SERVICE_NAME", settings.service_name)
+    if settings.applicationinsights_connection_string:
+        from azure.monitor.opentelemetry import configure_azure_monitor
+
+        configure_azure_monitor(
+            connection_string=settings.applicationinsights_connection_string,
+            logger_name="smarthospital",
+            instrumentation_options={k: {"enabled": False} for k in (
+                "fastapi", "django", "flask", "psycopg2", "requests", "urllib", "urllib3")},
+        )
+    elif settings.otel_exporter_otlp_endpoint:
+        _setup_otlp()
+    else:
+        return
+
+    from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+    from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
+    from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+
+    if app is not None:
+        FastAPIInstrumentor.instrument_app(app, excluded_urls="health,ready")
+    HTTPXClientInstrumentor().instrument()
+    if engine is not None:
+        SQLAlchemyInstrumentor().instrument(engine=engine)
+
+
+def _setup_otlp() -> None:
+    from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
+    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+    from opentelemetry.sdk.metrics import MeterProvider
+    from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+    provider = TracerProvider()
+    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+    trace.set_tracer_provider(provider)
+    reader = PeriodicExportingMetricReader(OTLPMetricExporter(), export_interval_millis=15000)
+    metrics.set_meter_provider(MeterProvider(metric_readers=[reader]))
+
+
+def current_traceparent() -> str:
+    carrier: dict[str, str] = {}
+    propagate.inject(carrier)
+    return carrier.get("traceparent", "")
+
+
+def context_from(traceparent: str):
+    return propagate.extract({"traceparent": traceparent} if traceparent else {})

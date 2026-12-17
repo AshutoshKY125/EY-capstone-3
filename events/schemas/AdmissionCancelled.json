@@ -1,0 +1,24 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "admission_id": {
+      "title": "Admission Id",
+      "type": "string"
+    },
+    "bed_id": {
+      "title": "Bed Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "patient_id",
+    "admission_id",
+    "bed_id"
+  ],
+  "title": "AdmissionCancelled",
+  "type": "object"
+}

@@ -1,0 +1,257 @@
+[
+ {
+  "patient_id": "P-1001",
+  "substance": "penicillin",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1004",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1006",
+  "substance": "nsaid",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1011",
+  "substance": "nsaid",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1012",
+  "substance": "peanut",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1015",
+  "substance": "latex",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1017",
+  "substance": "nsaid",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1021",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1022",
+  "substance": "sulfa",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1028",
+  "substance": "peanut",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1031",
+  "substance": "sulfa",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1034",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1036",
+  "substance": "peanut",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1037",
+  "substance": "nsaid",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1038",
+  "substance": "sulfa",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1041",
+  "substance": "penicillin",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1044",
+  "substance": "peanut",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1052",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1053",
+  "substance": "latex",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1061",
+  "substance": "latex",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1066",
+  "substance": "peanut",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1072",
+  "substance": "latex",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1076",
+  "substance": "nsaid",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1083",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1085",
+  "substance": "sulfa",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1098",
+  "substance": "peanut",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1099",
+  "substance": "sulfa",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1102",
+  "substance": "sulfa",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1104",
+  "substance": "nsaid",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1107",
+  "substance": "peanut",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1114",
+  "substance": "sulfa",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1120",
+  "substance": "latex",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1122",
+  "substance": "sulfa",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1123",
+  "substance": "peanut",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1139",
+  "substance": "latex",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1149",
+  "substance": "nsaid",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1150",
+  "substance": "peanut",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1154",
+  "substance": "penicillin",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1155",
+  "substance": "penicillin",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1156",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1164",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1170",
+  "substance": "peanut",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1172",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1173",
+  "substance": "latex",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1180",
+  "substance": "penicillin",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1183",
+  "substance": "latex",
+  "severity": "mild"
+ },
+ {
+  "patient_id": "P-1186",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1187",
+  "substance": "penicillin",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1192",
+  "substance": "nsaid",
+  "severity": "severe"
+ },
+ {
+  "patient_id": "P-1197",
+  "substance": "nsaid",
+  "severity": "moderate"
+ },
+ {
+  "patient_id": "P-1199",
+  "substance": "penicillin",
+  "severity": "severe"
+ }
+]

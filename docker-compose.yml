@@ -1,0 +1,204 @@
+name: ashu-smarthospital
+
+x-service: &service
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    broker: { condition: service_healthy }
+
+x-env: &env
+  RUN_MIGRATIONS: "true"
+  LOG_LEVEL: INFO
+  BROKER_URL: amqp://hospital:${BROKER_PASSWORD}@broker:5672/
+  SERVICE_CLIENT_SECRET: ${SERVICE_CLIENT_SECRET}
+  PATIENT_REF_HMAC_KEY: ${PATIENT_REF_HMAC_KEY}
+
+x-agent: &agent
+  build: { context: ., dockerfile: agents/Dockerfile }
+  image: ashu-smarthospital-agents
+  restart: unless-stopped
+
+x-agent-env: &agent-env
+  LOG_LEVEL: INFO
+  SERVICE_CLIENT_SECRET: ${SERVICE_CLIENT_SECRET}
+  PATIENT_REF_HMAC_KEY: ${PATIENT_REF_HMAC_KEY}
+  AOAI_ENDPOINT: ${AOAI_ENDPOINT:-}
+  AOAI_API_KEY: ${AOAI_API_KEY:-}
+  CHAT_DEPLOYMENT: ${CHAT_DEPLOYMENT:-gpt-4.1}
+  EMBED_DEPLOYMENT: ${EMBED_DEPLOYMENT:-text-embedding-3-small}
+  SEARCH_ENDPOINT: ${SEARCH_ENDPOINT:-}
+  SEARCH_API_KEY: ${SEARCH_API_KEY:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+    command: ["postgres", "-c", "max_connections=300"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/local/create-databases.sh:/docker-entrypoint-initdb.d/10-databases.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 20
+
+  broker:
+    image: rabbitmq:3-management-alpine
+    hostname: broker
+    environment:
+      RABBITMQ_DEFAULT_USER: hospital
+      RABBITMQ_DEFAULT_PASS: ${BROKER_PASSWORD}
+    ports: ["127.0.0.1:18672:15672"]
+    volumes: ["brokerdata:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      start_period: 20s
+      retries: 10
+
+  gateway:
+    build: { context: ., dockerfile: gateway/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SERVICE_NAME: api-gateway
+    ports: ["127.0.0.1:18080:8000"]
+    depends_on: [identity-service]
+
+  identity-service:
+    <<: *service
+    build: { context: ., dockerfile: services/identity/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: identity-service
+      DATABASE_URL: postgresql+psycopg://identity:${PG_PASSWORD}@postgres/identity
+      JWT_PRIVATE_KEY_B64: ${JWT_PRIVATE_KEY_B64}
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+
+  patient-service:
+    <<: *service
+    build: { context: ., dockerfile: services/patient/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: patient-service
+      DATABASE_URL: postgresql+psycopg://patient:${PG_PASSWORD}@postgres/patient
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY}
+
+  doctor-staff-service:
+    <<: *service
+    build: { context: ., dockerfile: services/doctor_staff/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: doctor-staff-service
+      DATABASE_URL: postgresql+psycopg://doctor_staff:${PG_PASSWORD}@postgres/doctor_staff
+
+  appointment-service:
+    <<: *service
+    build: { context: ., dockerfile: services/appointment/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: appointment-service
+      DATABASE_URL: postgresql+psycopg://appointment:${PG_PASSWORD}@postgres/appointment
+
+  emr-service:
+    <<: *service
+    build: { context: ., dockerfile: services/emr/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: emr-service
+      DATABASE_URL: postgresql+psycopg://emr:${PG_PASSWORD}@postgres/emr
+
+  lab-service:
+    <<: *service
+    build: { context: ., dockerfile: services/lab/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: lab-service
+      DATABASE_URL: postgresql+psycopg://lab:${PG_PASSWORD}@postgres/lab
+
+  pharmacy-service:
+    <<: *service
+    build: { context: ., dockerfile: services/pharmacy/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: pharmacy-service
+      DATABASE_URL: postgresql+psycopg://pharmacy:${PG_PASSWORD}@postgres/pharmacy
+
+  billing-service:
+    <<: *service
+    build: { context: ., dockerfile: services/billing/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: billing-service
+      DATABASE_URL: postgresql+psycopg://billing:${PG_PASSWORD}@postgres/billing
+      DOCUMENT_DIR: /data/documents
+    volumes: ["documents:/data/documents"]
+
+  bed-ward-service:
+    <<: *service
+    build: { context: ., dockerfile: services/bed_ward/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: bed-ward-service
+      DATABASE_URL: postgresql+psycopg://bed_ward:${PG_PASSWORD}@postgres/bed_ward
+
+  notification-service:
+    <<: *service
+    build: { context: ., dockerfile: services/notification/Dockerfile }
+    environment:
+      <<: *env
+      SERVICE_NAME: notification-service
+      DATABASE_URL: postgresql+psycopg://notification:${PG_PASSWORD}@postgres/notification
+
+  mcp-server:
+    <<: *agent
+    environment: { <<: *agent-env, SERVICE_NAME: mcp-server, START: agents.mcp_servers.main }
+
+  agents-service:
+    <<: [*agent, *service]
+    environment:
+      <<: *agent-env
+      SERVICE_NAME: agents-service
+      START: agents.orchestrator.main
+      RUN_MIGRATIONS: "true"
+      BROKER_URL: amqp://hospital:${BROKER_PASSWORD}@broker:5672/
+      DATABASE_URL: postgresql+psycopg://agents:${PG_PASSWORD}@postgres/agents
+
+  concierge-agent:
+    <<: *agent
+    environment: { <<: *agent-env, SERVICE_NAME: concierge-agent, AGENT_NAME: concierge }
+
+  triage-agent:
+    <<: *agent
+    environment: { <<: *agent-env, SERVICE_NAME: triage-agent, AGENT_NAME: triage }
+
+  clinical-docs-agent:
+    <<: *agent
+    environment: { <<: *agent-env, SERVICE_NAME: clinical-docs-agent, AGENT_NAME: clinical_docs }
+
+  lab-results-agent:
+    <<: *agent
+    environment: { <<: *agent-env, SERVICE_NAME: lab-results-agent, AGENT_NAME: lab_results }
+
+  pharmacy-safety-agent:
+    <<: *agent
+    environment: { <<: *agent-env, SERVICE_NAME: pharmacy-safety-agent, AGENT_NAME: pharmacy_safety }
+
+  billing-insurance-agent:
+    <<: *agent
+    environment: { <<: *agent-env, SERVICE_NAME: billing-insurance-agent, AGENT_NAME: billing_insurance }
+
+  operations-agent:
+    <<: *agent
+    environment: { <<: *agent-env, SERVICE_NAME: operations-agent, AGENT_NAME: operations }
+
+  web:
+    build: { context: ., dockerfile: web/Dockerfile }
+    restart: unless-stopped
+    ports: ["127.0.0.1:18090:8080"]
+    depends_on: [gateway]
+
+volumes:
+  documents:
+  pgdata:
+  brokerdata:

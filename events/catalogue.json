@@ -1,0 +1,145 @@
+{
+  "PatientRegistered": {
+    "topic": "patient-events",
+    "version": 1,
+    "consumers": [
+      "billing",
+      "emr",
+      "notification"
+    ]
+  },
+  "AppointmentBooked": {
+    "topic": "appointment-events",
+    "version": 1,
+    "consumers": [
+      "notification",
+      "doctor-staff"
+    ]
+  },
+  "AppointmentRescheduled": {
+    "topic": "appointment-events",
+    "version": 1,
+    "consumers": [
+      "notification",
+      "doctor-staff"
+    ]
+  },
+  "AppointmentCancelled": {
+    "topic": "appointment-events",
+    "version": 1,
+    "consumers": [
+      "notification",
+      "doctor-staff"
+    ]
+  },
+  "WaitingListOffered": {
+    "topic": "appointment-events",
+    "version": 1,
+    "consumers": [
+      "notification"
+    ]
+  },
+  "PatientCheckedIn": {
+    "topic": "appointment-events",
+    "version": 1,
+    "consumers": [
+      "emr"
+    ]
+  },
+  "LabOrdered": {
+    "topic": "emr-events",
+    "version": 1,
+    "consumers": [
+      "lab"
+    ]
+  },
+  "PrescriptionIssued": {
+    "topic": "emr-events",
+    "version": 1,
+    "consumers": [
+      "pharmacy",
+      "agents"
+    ]
+  },
+  "EncounterClosed": {
+    "topic": "emr-events",
+    "version": 1,
+    "consumers": [
+      "billing"
+    ]
+  },
+  "LabResultReady": {
+    "topic": "lab-events",
+    "version": 1,
+    "consumers": [
+      "emr",
+      "notification",
+      "billing",
+      "agents"
+    ]
+  },
+  "CriticalLabValueDetected": {
+    "topic": "lab-events",
+    "version": 1,
+    "consumers": [
+      "notification",
+      "agents"
+    ]
+  },
+  "MedicationDispensed": {
+    "topic": "pharmacy-events",
+    "version": 1,
+    "consumers": [
+      "billing",
+      "emr"
+    ]
+  },
+  "StockBelowReorderLevel": {
+    "topic": "pharmacy-events",
+    "version": 1,
+    "consumers": [
+      "notification"
+    ]
+  },
+  "PatientAdmitted": {
+    "topic": "bed-events",
+    "version": 1,
+    "consumers": [
+      "billing",
+      "emr",
+      "notification"
+    ]
+  },
+  "PatientDischarged": {
+    "topic": "bed-events",
+    "version": 1,
+    "consumers": [
+      "billing",
+      "emr",
+      "notification"
+    ]
+  },
+  "AdmissionCancelled": {
+    "topic": "bed-events",
+    "version": 1,
+    "consumers": [
+      "billing",
+      "notification"
+    ]
+  },
+  "InvoiceGenerated": {
+    "topic": "billing-events",
+    "version": 1,
+    "consumers": [
+      "notification",
+      "agents"
+    ]
+  },
+  "PaymentReceived": {
+    "topic": "billing-events",
+    "version": 1,
+    "consumers": [
+      "notification"
+    ]
+  }
+}

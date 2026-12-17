@@ -1,0 +1,37 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "encounter_id": {
+      "title": "Encounter Id",
+      "type": "string"
+    },
+    "doctor_id": {
+      "title": "Doctor Id",
+      "type": "string"
+    },
+    "department": {
+      "title": "Department",
+      "type": "string"
+    },
+    "services": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Services",
+      "type": "array"
+    }
+  },
+  "required": [
+    "patient_id",
+    "encounter_id",
+    "doctor_id",
+    "department",
+    "services"
+  ],
+  "title": "EncounterClosed",
+  "type": "object"
+}

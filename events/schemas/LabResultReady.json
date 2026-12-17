@@ -1,0 +1,44 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "patient_id": {
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "order_id": {
+      "title": "Order Id",
+      "type": "string"
+    },
+    "encounter_id": {
+      "title": "Encounter Id",
+      "type": "string"
+    },
+    "doctor_id": {
+      "title": "Doctor Id",
+      "type": "string"
+    },
+    "result_ref": {
+      "title": "Result Ref",
+      "type": "string"
+    },
+    "test": {
+      "title": "Test",
+      "type": "string"
+    },
+    "abnormal": {
+      "title": "Abnormal",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "patient_id",
+    "order_id",
+    "encounter_id",
+    "doctor_id",
+    "result_ref",
+    "test",
+    "abnormal"
+  ],
+  "title": "LabResultReady",
+  "type": "object"
+}
