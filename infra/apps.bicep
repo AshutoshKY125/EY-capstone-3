@@ -340,7 +340,7 @@ resource migrate 'Microsoft.App/jobs@2024-03-01' = [for d in databases: {
 
 resource deployId 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = { name: 'id-deploy-${suffix}' }
 var contributor = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'b24988ac-6180-42a0-ab88-20f7382dd24c')
-var identityOperator = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'f1a07417-d97a-45cb-824c-7a7470783830')
+var identityOperator = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'f1a07417-d97a-45cb-824c-7a7467783830')
 var deployable = concat(services, agents, ['gateway', 'web', 'mcp', 'agents'])
 
 resource appRef 'Microsoft.App/containerApps@2024-03-01' existing = [for a in deployable: { name: '${prefix}-${a}' }]

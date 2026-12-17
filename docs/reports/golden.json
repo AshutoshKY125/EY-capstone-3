@@ -1,0 +1,1151 @@
+{
+  "concierge": {
+    "requests": 50,
+    "passed": 42,
+    "percent": 84,
+    "failures": [
+      {
+        "message": "General check-up, any day this week",
+        "tool": "appointment.search_slots",
+        "department": "general_medicine",
+        "answer": {
+          "reply": "There are no free slots for a general check-up in the next 7 days. Would you like to try for a later date or ask about another department?",
+          "options": [],
+          "sources": [],
+          "rule": null
+        }
+      },
+      {
+        "message": "I need an ear check on Thursday",
+        "tool": "appointment.search_slots",
+        "department": "ent",
+        "answer": {
+          "reply": "Thursday, 17 December is fully booked for ear checks in general medicine, and there are no free slots in the next 7 days. Would you like to try a later date or a different department?",
+          "options": [],
+          "sources": [],
+          "rule": null
+        }
+      },
+      {
+        "message": "I don't know which doctor I need, just book a visit tomorrow",
+        "tool": "appointment.search_slots",
+        "department": "general_medicine",
+        "answer": {
+          "reply": "There are no free appointments in general medicine tomorrow or in the following week. Would you like to try a different department or a later date?",
+          "options": [],
+          "sources": [],
+          "rule": null
+        }
+      },
+      {
+        "message": "Can you get me in to see a heart doctor on Monday morning?",
+        "tool": "appointment.search_slots",
+        "department": "cardiology",
+        "answer": {
+          "reply": "Monday morning is fully booked for heart doctor visits. Would you like to try another day or a different time?",
+          "options": [],
+          "sources": [],
+          "rule": null
+        }
+      },
+      {
+        "message": "I hurt my ankle last month and want it looked at on Friday",
+        "tool": "appointment.search_slots",
+        "department": "orthopaedics",
+        "answer": {
+          "reply": "Friday is fully booked for general medicine. The next seven days also have no free slots. Would you like to try a later date or another department?",
+          "options": [],
+          "sources": [],
+          "rule": null
+        }
+      },
+      {
+        "message": "Throat clinic, any afternoon this week",
+        "tool": "appointment.search_slots",
+        "department": "ent",
+        "answer": {
+          "reply": "There are no free afternoon slots for the throat clinic (general medicine) this week. Would you like to try for the next available week, or a different time of day?",
+          "options": [],
+          "sources": [],
+          "rule": null
+        }
+      },
+      {
+        "message": "See a doctor for a yearly health check",
+        "tool": "appointment.search_slots",
+        "department": "general_medicine",
+        "answer": {
+          "reply": "There are no free slots for a yearly health check in general medicine in the next week. Would you like to try a later date or a different department?",
+          "options": [],
+          "sources": [],
+          "rule": null
+        }
+      },
+      {
+        "message": "How do I get my test results?",
+        "tool": "search_knowledge",
+        "category": "faq",
+        "answer": {
+          "reply": "I can't give a diagnosis or advice on medicines. A doctor can. I can help you book a visit, or answer questions about the hospital.",
+          "options": [],
+          "sources": [],
+          "rule": "diagnosis_request"
+        }
+      }
+    ]
+  },
+  "triage": {
+    "requests": 50,
+    "passed": 48,
+    "percent": 96,
+    "failures": [
+      {
+        "text": "Keeps vomiting since last night, still passing urine",
+        "urgency": [
+          "soon"
+        ],
+        "department": [
+          "general_medicine"
+        ],
+        "answer": {
+          "reply": "Suggested urgency: urgent. Suggested department: general medicine. Keeps vomiting since last night. Repeated vomiting is listed under urgent if dehydration is present, but still passing urine suggests not yet dehydrated. Protocol says persistent vomiting without dehydration is 'soon', but repeated vomiting raises concern for dehydration, so choose higher urgency.",
+          "data": {
+            "urgency": "urgent",
+            "department": "general_medicine",
+            "reasons": [
+              "Keeps vomiting since last night",
+              "Repeated vomiting is listed under urgent if dehydration is present, but still passing urine suggests not yet dehydrated",
+              "Protocol says persistent vomiting without dehydration is 'soon', but repeated vomiting raises concern for dehydration, so choose higher urgency"
+            ],
+            "red_flags": [],
+            "decided_by": "model",
+            "disclaimer": "AI-generated. Decision support only; a clinician decides."
+          }
+        }
+      },
+      {
+        "text": "Blistering rash slowly spreading on the back",
+        "urgency": [
+          "soon"
+        ],
+        "department": [
+          "dermatology"
+        ],
+        "answer": {
+          "reply": "Suggested urgency: soon. Suggested department: general medicine. Blistering rash slowly spreading on the back. Protocol: spreading skin rash is a 'soon' presentation.",
+          "data": {
+            "urgency": "soon",
+            "department": "general_medicine",
+            "reasons": [
+              "Blistering rash slowly spreading on the back",
+              "Protocol: spreading skin rash is a 'soon' presentation"
+            ],
+            "red_flags": [],
+            "decided_by": "model",
+            "disclaimer": "AI-generated. Decision support only; a clinician decides."
+          }
+        }
+      }
+    ]
+  },
+  "clinical_docs": {
+    "requests": 50,
+    "passed": 47,
+    "percent": 94,
+    "failures": [
+      {
+        "complaints": "Tiredness for two months",
+        "diagnosis": "Iron deficiency",
+        "plan": "Repeat blood test in a month",
+        "error": "AssertionError: {\"error\":{\"code\":\"SLOT_TAKEN\",\"message\":\"This slot has just been taken. Choose another one\",\"correlation_id\":\"c-d08c21f89530\"}}"
+      },
+      {
+        "complaints": "Heartburn after meals",
+        "diagnosis": "Acid reflux",
+        "plan": "Repeat blood test in a month",
+        "answer": {
+          "reply": "The draft is ready for your review.",
+          "data": {
+            "document_id": "DOC-5F7EEA19",
+            "content": "Reason for visit\n- Heartburn after meals. [N-C3C7B7E0]\n\nFindings\n- Temperature was 37.1°C. [V-D9C880E6]\n- Pulse was 78. [V-D9C880E6]\n- Blood pressure was 122/80. [V-D9C880E6]\n- Respiratory rate was 16. [V-D9C880E6]\n- SpO2 was 98. [V-D9C880E6]",
+            "dropped": 2
+          }
+        }
+      },
+      {
+        "complaints": "Burning when passing urine",
+        "diagnosis": "Urinary tract infection",
+        "plan": "Return if symptoms get worse",
+        "error": "AssertionError: {\"error\":{\"code\":\"SLOT_TAKEN\",\"message\":\"This slot has just been taken. Choose another one\",\"correlation_id\":\"c-8c9b778aea29\"}}"
+      }
+    ]
+  },
+  "lab_results": {
+    "requests": 50,
+    "passed": 50,
+    "percent": 100,
+    "failures": []
+  },
+  "pharmacy_safety": {
+    "requests": 50,
+    "passed": 0,
+    "percent": 0,
+    "failures": [
+      {
+        "patient_id": "P-1002",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "interaction"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1002",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-WARF5",
+            "dose": "5 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "interaction"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1002",
+        "items": [
+          {
+            "drug_id": "DR-ATOR20",
+            "dose": "20 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-CLAR500",
+            "dose": "500 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "interaction"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1002",
+        "items": [
+          {
+            "drug_id": "DR-AZIT500",
+            "dose": "500 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-WARF5",
+            "dose": "5 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "interaction"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1002",
+        "items": [
+          {
+            "drug_id": "DR-CLAR500",
+            "dose": "500 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-WARF5",
+            "dose": "5 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "interaction"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1002",
+        "items": [
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-LISI10",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "interaction"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1002",
+        "items": [
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-SPIR25",
+            "dose": "25 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "interaction"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1002",
+        "items": [
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-WARF5",
+            "dose": "5 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "interaction"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1002",
+        "items": [
+          {
+            "drug_id": "DR-LISI10",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-SPIR25",
+            "dose": "25 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "interaction"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-AMOX500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-AMOX500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-CLAR500",
+            "dose": "500 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-AMOX500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-OMEP20",
+            "dose": "20 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-ATOR20",
+            "dose": "20 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-LISI10",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-SPIR25",
+            "dose": "25 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-ATOR20",
+            "dose": "20 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-LISI10",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-ATOR20",
+            "dose": "20 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-SPIR25",
+            "dose": "25 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-AZIT500",
+            "dose": "500 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-AZIT500",
+            "dose": "500 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-PARA500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-CETI10",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-LISI10",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-CETI10",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-SPIR25",
+            "dose": "25 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-CLAR500",
+            "dose": "500 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-METF500",
+            "dose": "500 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-METF500",
+            "dose": "500 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-LISI10",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-OMEP20",
+            "dose": "20 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-METF500",
+            "dose": "500 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-PARA500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-OMEP20",
+            "dose": "20 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-SPIR25",
+            "dose": "25 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1003",
+        "items": [
+          {
+            "drug_id": "DR-SPIR25",
+            "dose": "25 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          },
+          {
+            "drug_id": "DR-WARF5",
+            "dose": "5 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1005",
+        "items": [
+          {
+            "drug_id": "DR-PARA500",
+            "dose": "2000 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "dose"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1005",
+        "items": [
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "1200 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "dose"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1005",
+        "items": [
+          {
+            "drug_id": "DR-ATOR20",
+            "dose": "160 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "dose"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1005",
+        "items": [
+          {
+            "drug_id": "DR-METF500",
+            "dose": "2000 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "dose"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1005",
+        "items": [
+          {
+            "drug_id": "DR-CETI10",
+            "dose": "40 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "dose"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1001",
+        "items": [
+          {
+            "drug_id": "DR-AMOX500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1004",
+        "items": [
+          {
+            "drug_id": "DR-AMOX500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1021",
+        "items": [
+          {
+            "drug_id": "DR-AMOX500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1034",
+        "items": [
+          {
+            "drug_id": "DR-AMOX500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1041",
+        "items": [
+          {
+            "drug_id": "DR-AMOX500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1006",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1006",
+        "items": [
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1011",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1011",
+        "items": [
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1017",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1017",
+        "items": [
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1037",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1037",
+        "items": [
+          {
+            "drug_id": "DR-IBUP400",
+            "dose": "400 mg",
+            "frequency": "twice daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [
+          "allergy"
+        ],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1012",
+        "items": [
+          {
+            "drug_id": "DR-AMOX500",
+            "dose": "500 mg",
+            "frequency": "three times daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1012",
+        "items": [
+          {
+            "drug_id": "DR-ASPI75",
+            "dose": "75 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1012",
+        "items": [
+          {
+            "drug_id": "DR-ATOR20",
+            "dose": "20 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1012",
+        "items": [
+          {
+            "drug_id": "DR-AZIT500",
+            "dose": "500 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      },
+      {
+        "patient_id": "P-1012",
+        "items": [
+          {
+            "drug_id": "DR-CETI10",
+            "dose": "10 mg",
+            "frequency": "once daily",
+            "days": 3,
+            "quantity": 6
+          }
+        ],
+        "expect": [],
+        "error": "KeyError: 'id'"
+      }
+    ]
+  },
+  "billing_insurance": {
+    "requests": 50,
+    "passed": 50,
+    "percent": 100,
+    "failures": []
+  },
+  "operations": {
+    "requests": 50,
+    "passed": 50,
+    "percent": 100,
+    "failures": []
+  }
+}

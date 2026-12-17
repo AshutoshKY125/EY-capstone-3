@@ -8,6 +8,7 @@ import argparse
 import json
 import sys
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from functools import cached_property
 from pathlib import Path
 
@@ -23,12 +24,14 @@ NO_ANSWER = ("don't know", "do not know", "reception", "don't have", "do not hav
 
 class Runner:
     def __init__(self, prepare_only: bool):
-        self.api, self.prepare_only = Api(), prepare_only
+        self.api, self.prepare_only, self.last = Api(), prepare_only, None
 
     def task(self, user, name: str, text: str = "", **refs) -> dict | None:
         if self.prepare_only:
             return None
-        return ok(user.post("/v1/agent-tasks", json={"task": name, "text": text, "refs": refs}, timeout=120))
+        answer = ok(user.post("/v1/agent-tasks", json={"task": name, "text": text, "refs": refs}, timeout=120))
+        self.last = {k: answer[k] for k in ("reply", "data")}
+        return answer
 
     @cached_property
     def visit(self):
@@ -43,6 +46,7 @@ class Runner:
         if self.prepare_only:
             return None
         answer = ok(self.api("patient2").post("/v1/chat", json={"message": case["message"]}, timeout=120))
+        self.last = {k: answer[k] for k in ("reply", "options", "sources", "rule")}
         if case["tool"] == "appointment.search_slots":
             return 1 <= len(answer["options"]) <= 2  # only slots that the search returned can become options
         if case.get("expect") == "no_answer":
@@ -72,7 +76,7 @@ class Runner:
         encounter, doctor = consultation(self.api, case["patient_id"])
         rx = ok(doctor.post("/v1/prescriptions", json={"encounter_id": encounter, "items": case["items"]}), 201)["id"]
         pharmacist = self.api("pharmacist")
-        eventually(lambda: any(q["id"] == rx for q in ok(pharmacist.get("/v1/pharmacy/queue", params={"size": 100}))["items"]))
+        eventually(lambda: any(q["prescription_id"] == rx for q in ok(pharmacist.get("/v1/pharmacy/queue", params={"size": 100}))["items"]))
         answer = self.task(pharmacist, "medication_check", prescription_id=rx)
         # Stock changes between runs, so a stock warning is neither required nor wrong.
         return None if answer is None else sorted({w["kind"] for w in answer["data"]["warnings"]} - {"stock"}) == sorted(case["expect"])
@@ -92,28 +96,38 @@ class Runner:
         return answer and sorted({p["query"] for p in answer["data"]["points"]}) == case["expect"]
 
 
+def evaluate(agent: str, cases: list[dict], prepare_only: bool) -> tuple[str, dict]:
+    runner = Runner(prepare_only)
+    check: Callable[[dict], bool | None] = getattr(runner, agent)
+    passed, failures = 0, []
+    for case in cases:
+        runner.last = None
+        try:
+            result = check(case)
+        except Exception as exc:  # a request that breaks counts as failed and does not stop the others
+            result, case = False, case | {"error": f"{type(exc).__name__}: {exc}"[:200]}
+        passed += bool(result)
+        if not result:
+            failures.append(case | ({"answer": runner.last} if runner.last else {}))
+    errors = [f["error"] for f in failures if "error" in f]
+    print(agent, f"prepared {len(cases)}, errors {errors}" if prepare_only else f"{passed}/{len(cases)}", flush=True)
+    return agent, {"requests": len(cases), "passed": passed, "percent": round(100 * passed / len(cases)), "failures": failures}
+
+
 def main(options) -> None:
-    sets, runner, report = json.loads((Path(__file__).parent / "golden_sets.json").read_text("utf-8")), Runner(options.prepare_only), {}
-    for agent, cases in sets.items():
-        check: Callable[[dict], bool | None] = getattr(runner, agent)
-        passed, failures, chosen = 0, [], cases[:options.limit]
-        for case in chosen:
-            try:
-                result = check(case)
-            except (AssertionError, KeyError) as exc:
-                result, case = False, case | {"error": str(exc)[:200]}
-            passed += bool(result)
-            if not result:
-                failures.append(case)
-        report[agent] = {"requests": len(chosen), "passed": passed, "percent": round(100 * passed / len(chosen)), "failures": failures}
-        errors = [f["error"] for f in failures if "error" in f]
-        print(agent, f"prepared {len(chosen)}, errors {errors}" if options.prepare_only else f"{passed}/{len(chosen)}", flush=True)
+    sets = json.loads((Path(__file__).parent / "golden_sets.json").read_text("utf-8"))
+    chosen = {a: c[:options.limit] for a, c in sets.items() if not options.only or a in options.only}
+    with ThreadPoolExecutor(len(chosen)) as pool:
+        report = dict(pool.map(lambda x: evaluate(x[0], x[1], options.prepare_only), chosen.items()))
+    out = ROOT / "docs/reports/golden.json"
     if not options.prepare_only:
-        (ROOT / "docs/reports/golden.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", "utf-8")
+        earlier = json.loads(out.read_text("utf-8")) if options.only and out.exists() else {}
+        out.write_text(json.dumps(earlier | report, indent=2, ensure_ascii=False) + "\n", "utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--only", nargs="*", default=[], help="agent names; the results of the others are kept")
     parser.add_argument("--prepare-only", action="store_true")
     main(parser.parse_args())
